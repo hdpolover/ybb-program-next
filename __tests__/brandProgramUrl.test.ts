@@ -64,6 +64,10 @@ describe('isProgramOnOtherBrand', () => {
     },
   );
 
+  test('is false when the program brand is not a known brand (inactive brand domain this app does not serve)', () => {
+    expect(isProgramOnOtherBrand('middleeastyouthsummit.com', KNOWN, 'https://worldyouthfest.com')).toBe(false);
+  });
+
   test('is false when no known brands are available', () => {
     expect(isProgramOnOtherBrand('middleeastyouthsummit.com', [], 'https://chinayouthsummit.com')).toBe(false);
   });
