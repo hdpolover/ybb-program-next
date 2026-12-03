@@ -157,7 +157,7 @@ const resolveBrandUrl = (request: NextRequest): string => {
 // - 404 => brand definitively not found for this domain (exists: false).
 // - Any other failure (5xx, network) => fail open (exists: true) so a transient API
 //   outage never black-holes a real brand behind the "unavailable" page.
-async function getBrandStatus(brandUrl: string): Promise<BrandStatus> {
+async function getBrandStatus(request: NextRequest, brandUrl: string): Promise<BrandStatus> {
   const now = Date.now();
   const cached = brandStatusCache.get(brandUrl);
   if (cached && cached.expiresAt > now) {
@@ -177,6 +177,9 @@ async function getBrandStatus(brandUrl: string): Promise<BrandStatus> {
       headers: {
         'Content-Type': 'application/json',
         'x-brand-domain': brandUrl,
+        // Without the caller's address the API throttles every visitor as this one container;
+        // a burst on any page then fails this lookup open for everyone (no maintenance gate).
+        ...forwardedForHeader(request),
       },
     });
 
@@ -185,8 +188,10 @@ async function getBrandStatus(brandUrl: string): Promise<BrandStatus> {
     }
 
     if (!res.ok) {
-      // Transient/non-404 error: fail open, don't cache so the next request retries.
-      return { exists: true, maintenance: false, knownBrandUrls: [] };
+      // Transient/non-404 error (5xx, or a 429 for this caller): keep the last known answer so a
+      // throttled visitor does not slip past maintenance mode; with none, fail open. Not cached,
+      // so the next request retries.
+      return cached?.value ?? { exists: true, maintenance: false, knownBrandUrls: [] };
     }
 
     const json = (await res.json()) as {
@@ -296,6 +301,7 @@ const resolveReferralCode = async (
       headers: {
         'Content-Type': 'application/json',
         'x-brand-domain': brandUrl,
+        ...forwardedForHeader(request),
       },
       cache: 'no-store',
     });
@@ -418,7 +424,7 @@ export async function middleware(request: NextRequest) {
     pathname === '/favicon.ico';
 
   if (!isExemptRoute) {
-    const { exists, maintenance, knownBrandUrls } = await getBrandStatus(brandUrl);
+    const { exists, maintenance, knownBrandUrls } = await getBrandStatus(request, brandUrl);
 
     // No brand resolves for this domain: show a friendly, brand-neutral page.
     // Rewrite (not redirect) so the user keeps their URL and there's no flash.
