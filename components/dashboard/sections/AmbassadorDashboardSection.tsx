@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import DashboardPageSkeleton from '@/components/dashboard/ui/DashboardPageSkeleton';
 import { useAmbassadorSectionData } from "@/components/dashboard/sections/useAmbassadorSectionData";
+import { getShareProgramName } from '@/lib/dashboard/ambassador';
 
 export default function AmbassadorDashboardSection() {
   const { data, loading, error } = useAmbassadorSectionData();
@@ -41,9 +42,10 @@ export default function AmbassadorDashboardSection() {
 
     try {
       setShareLoading(true);
+      const shareProgramName = getShareProgramName(data);
       await navigator.share({
-        title: `${data.programName} Ambassador Link`,
-        text: `Join ${data.programName} using my ambassador referral link.`,
+        title: `${shareProgramName} Ambassador Link`,
+        text: `Join ${shareProgramName} using my ambassador referral link.`,
         url: data.shareLink,
       });
     } finally {

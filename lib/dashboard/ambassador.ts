@@ -34,8 +34,15 @@ export type AmbassadorData = {
   successfulReferrals: number;
   isActive: boolean;
   programName: string;
+  // Programme the share link points at (the brand's current edition). Absent
+  // until the API that adds it is deployed.
+  shareProgramName?: string;
   referrals: AmbassadorReferral[];
 };
+
+export function getShareProgramName(data: Pick<AmbassadorData, 'programName' | 'shareProgramName'>): string {
+  return data.shareProgramName ?? data.programName;
+}
 
 function toOptionalString(value: unknown): string | undefined {
   return typeof value === 'string' && value.trim().length > 0 ? value : undefined;
@@ -145,6 +152,7 @@ export function toAmbassadorData(payload: unknown): AmbassadorData | null {
     successfulReferrals,
     isActive,
     programName,
+    shareProgramName: toOptionalString(payload.shareProgramName),
     referrals,
   };
 }

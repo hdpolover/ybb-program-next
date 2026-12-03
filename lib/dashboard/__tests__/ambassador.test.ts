@@ -7,7 +7,7 @@
 // whole row.
 
 import { describe, it, expect } from 'vitest';
-import { toAmbassadorData } from '@/lib/dashboard/ambassador';
+import { getShareProgramName, toAmbassadorData } from '@/lib/dashboard/ambassador';
 
 function basePayload(referralOverrides: Record<string, unknown> = {}) {
   return {
@@ -73,5 +73,21 @@ describe('toAmbassadorData referral programme fields', () => {
     );
 
     expect(result?.referrals).toHaveLength(0);
+  });
+});
+
+describe('share programme name', () => {
+  it('uses shareProgramName when the API sends it', () => {
+    const data = toAmbassadorData({ ...basePayload(), shareProgramName: 'China Youth Summit 2027' });
+
+    expect(data?.shareProgramName).toBe('China Youth Summit 2027');
+    expect(getShareProgramName(data!)).toBe('China Youth Summit 2027');
+  });
+
+  it('falls back to programName when the API does not send it yet', () => {
+    const data = toAmbassadorData(basePayload());
+
+    expect(data?.shareProgramName).toBeUndefined();
+    expect(getShareProgramName(data!)).toBe('Indonesia Youth Summit');
   });
 });
