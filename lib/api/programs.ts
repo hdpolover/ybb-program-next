@@ -97,6 +97,8 @@ export type ProgramDetail = {
   slug: string;
   description: string | null;
   shortDescription: string | null;
+  metaTitle?: string | null;
+  metaDescription?: string | null;
   theme?: string | null;
   year?: number | null;
   programFormat?: 'in_person' | 'hybrid' | 'online' | null;
@@ -123,6 +125,7 @@ export type ProgramDetail = {
     name: string;
     slug: string;
     logoUrl: string | null;
+    websiteUrl?: string | null;
   };
   faqs: { id: string; question: string; answer: string; category: string }[];
   timeline: { id: string; title: string; description: string | null; date: string; endDate: string | null; order: number }[];
