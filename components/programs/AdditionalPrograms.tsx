@@ -6,6 +6,7 @@ import SectionHeader from '@/components/ui/SectionHeader';
 import { componentsTheme } from '@/lib/theme/components';
 import type { OtherProgramsSection } from '@/types/programs';
 import { DATA_NOT_ADDED } from '@/lib/constants/ui';
+import { brandProgramUrl } from '@/lib/programs/brandProgramUrl';
 
 type AdditionalProgramsProps = {
   otherPrograms?: OtherProgramsSection['content'];
@@ -21,7 +22,8 @@ export default function AdditionalPrograms({ otherPrograms }: AdditionalPrograms
 
   const cards = apiItems.map(item => ({
     title: item.brand_name || item.name,
-    href: `/programs/${item.slug}`,
+    // Sibling brands live on their own domain; a relative link would render their program here.
+    href: brandProgramUrl(item.brand_url, item.slug) ?? `/programs/${item.slug}`,
     cover: item.thumbnail || '/img/programsbackground.png',
     logo: item.brand_logo || '/img/ybb-logo.png',
     dates: item.start_date ? new Date(item.start_date).getFullYear().toString() : DATA_NOT_ADDED,

@@ -1,5 +1,6 @@
 import { CalendarDays, MapPin, Clock, Info, Check, ClipboardCheck, FileText, ChevronDown } from 'lucide-react';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
+import type { Metadata } from 'next';
 import { ViewContentTracker } from '@/components/analytics/ViewContentTracker';
 import { RegisterCTA } from '@/components/analytics/RegisterCTA';
 import RegistrationTutorial from '@/components/sections/RegistrationTutorial';
@@ -9,7 +10,9 @@ import ProgramFAQ from '@/components/programs/ProgramFAQ';
 import ProgramDetailImage from '@/components/programs/ProgramDetailImage';
 import SectionHeader from '@/components/ui/SectionHeader';
 import { componentsTheme } from '@/lib/theme/components';
-import { getProgramDetail, getProgramPricingTiers } from '@/lib/api/programs';
+import { getProgramDetail, getProgramPricingTiers, type ProgramDetail } from '@/lib/api/programs';
+import { getSettingsForBrandDomain } from '@/lib/api/settings';
+import { brandProgramUrl, isProgramOnOtherBrand } from '@/lib/programs/brandProgramUrl';
 import { isRichTextHtml, richTextToPlainText, sanitizeRichTextHtml } from '@/lib/content/richText';
 import { formatTokenLabel, getInclusiveCalendarDaySpan, parseApiDate } from '@/lib/utils';
 import {
@@ -81,6 +84,46 @@ function parseBullets(text: string | null): string[] {
     .filter(Boolean);
 }
 
+const META_DESCRIPTION_MAX = 160;
+
+// The program API is not brand-scoped, so any brand's program resolves on any brand's domain.
+// Returns the owning brand's URL only when the request host is a known brand domain that differs
+// from the program's brand; unknown hosts, a failed settings fetch or a missing websiteUrl yield null.
+async function getOwningBrandUrl(program: ProgramDetail): Promise<string | null> {
+  const programBrandUrl = program.brand?.websiteUrl;
+  if (!programBrandUrl) return null;
+  const h = await headers();
+  const requestHost = h.get('x-hostname') || h.get('host') || '';
+  const settings = await getSettingsForBrandDomain(await resolveBrandDomain()).catch(() => null);
+  const knownBrandUrls = settings?.available_brands?.map((brand) => brand.website_url) ?? [];
+  if (!isProgramOnOtherBrand(requestHost, knownBrandUrls, programBrandUrl)) return null;
+  return brandProgramUrl(programBrandUrl, program.slug);
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const host = (await headers()).get('host') || '';
+  const program = await getProgramDetail(slug, host);
+  if (!program) return {};
+
+  const title = program.metaTitle?.trim() || program.name;
+  const description =
+    program.metaDescription?.trim() ||
+    program.shortDescription?.trim() ||
+    richTextToPlainText(program.description).slice(0, META_DESCRIPTION_MAX).trim() ||
+    undefined;
+  const canonical =
+    brandProgramUrl(program.brand?.websiteUrl, program.slug) ?? `/programs/${encodeURIComponent(program.slug)}`;
+  const image = program.bannerUrl || program.thumbnailUrl;
+
+  return {
+    title,
+    description,
+    alternates: { canonical },
+    openGraph: { title, description, url: canonical, ...(image ? { images: [{ url: image }] } : {}) },
+  };
+}
+
 export default async function ProgramDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   // Kept as the raw host header for getProgramDetail -- do not change what that call
@@ -97,6 +140,10 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
   ]);
 
   if (!program) notFound();
+
+  const owningBrandUrl = await getOwningBrandUrl(program);
+  if (owningBrandUrl) permanentRedirect(owningBrandUrl);
+
 
   // eslint-disable-next-line react-hooks/purity -- server component, Date.now() is safe here; function runs once per request, not on re-render
   const now = Date.now();
