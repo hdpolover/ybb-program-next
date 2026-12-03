@@ -26,9 +26,11 @@ export function brandProgramUrl(websiteUrl: string | null | undefined, slug: str
 }
 
 /**
- * True only when we are sure the program belongs to another brand: the request host must be
- * one of the known brand domains AND differ from the program's brand domain. Unknown hosts
- * (localhost, previews) or a program without a usable websiteUrl are never a mismatch.
+ * True only when we are sure the program belongs to another brand: the request host AND the
+ * program's brand domain must both be known brand domains, and differ. Unknown hosts (localhost,
+ * previews) or a program without a usable websiteUrl are never a mismatch. The program's brand
+ * must be known too because inactive brands (not in the list) keep a websiteUrl that this app
+ * does not serve, and a permanent redirect there cannot be taken back.
  */
 export function isProgramOnOtherBrand(
   requestHost: string | null | undefined,
@@ -38,5 +40,6 @@ export function isProgramOnOtherBrand(
   const hostKey = brandDomainKey(requestHost);
   const programKey = brandDomainKey(programBrandUrl);
   if (!hostKey || !programKey || hostKey === programKey) return false;
-  return knownBrandUrls.some((url) => brandDomainKey(url) === hostKey);
+  const knownKeys = new Set(knownBrandUrls.map((url) => brandDomainKey(url)));
+  return knownKeys.has(hostKey) && knownKeys.has(programKey);
 }

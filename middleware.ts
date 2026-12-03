@@ -2,12 +2,45 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { getServerApiBaseUrl } from '@/lib/server/apiBaseUrl';
 import { refreshSessionForRequest } from '@/lib/auth/sessionRefresh';
+import { withTimeoutSignal } from '@/lib/api/fetchWithTimeout';
+import { forwardedForHeader } from '@/lib/server/forwardedFor';
+import { brandDomainKey, brandProgramUrl, isProgramOnOtherBrand } from '@/lib/programs/brandProgramUrl';
 
 const API_BASE_URL = getServerApiBaseUrl();
 const BRAND_STATUS_CACHE_TTL_MS = 30_000;
 
-type BrandStatus = { exists: boolean; maintenance: boolean };
+// knownBrandUrls comes from the same landing/settings response (available_brands[].website_url),
+// so the cross-brand program redirect needs no extra call to know which hosts are brand domains.
+type BrandStatus = { exists: boolean; maintenance: boolean; knownBrandUrls: string[] };
 const brandStatusCache = new Map<string, { value: BrandStatus; expiresAt: number }>();
+
+// The program API is not brand-scoped, so a program renders on any brand's domain. A program's
+// owning brand never changes, so a few minutes is safe; a miss is cached shorter so a freshly
+// published slug is not 404-pinned. The cap keeps arbitrary /programs/<junk> URLs from growing it.
+const PROGRAM_OWNER_CACHE_TTL_MS = 5 * 60_000;
+const PROGRAM_OWNER_MISS_TTL_MS = 30_000;
+const PROGRAM_OWNER_CACHE_MAX_ENTRIES = 500;
+const PROGRAM_OWNER_FETCH_TIMEOUT_MS = 1_500;
+// A bare 308 is cached by browsers with no expiry. An hour keeps it a permanent redirect for
+// crawlers while a program moved to another brand, or a corrected brand URL, heals on its own.
+const CROSS_BRAND_REDIRECT_CACHE_CONTROL = 'public, max-age=3600';
+const PROGRAM_IDENTIFIER_PATTERN = /^[A-Za-z0-9_-]{1,200}$/;
+// Static routes living next to app/programs/[slug]. They are not program identifiers, so they must
+// never cost an API call or redirect. Edge middleware cannot read the filesystem; the
+// middleware test lists app/programs and fails when a new sibling directory is missing here.
+export const STATIC_PROGRAM_SEGMENTS: ReadonlySet<string> = new Set([
+  'benefits-highschool',
+  'benefits-university-professional',
+  'discover',
+  'gallery',
+  'insights',
+  'previous',
+  'testimonials',
+]);
+
+export type ProgramOwner = { slug: string; brandUrl: string };
+// null = looked up, no usable owner (not found, or no brand website URL).
+const programOwnerCache = new Map<string, { value: ProgramOwner | null; expiresAt: number }>();
 
 // Params that may carry a referral code. Deliberately narrow: `q`, `c` and `s`
 // used to be on this list, which meant any URL carrying one of them was treated
@@ -66,6 +99,42 @@ export function shouldRedirectReferralToSignup(params: {
   return !params.isAuthenticated && params.pathname !== SIGNUP_PATH;
 }
 
+/**
+ * The program identifier (slug or UUID) when pathname is exactly /programs/<one segment> and
+ * that segment is not a static sibling route; otherwise null. Anything that is not a plain
+ * slug/UUID shape is rejected so it never reaches an API path.
+ */
+export function getProgramPageIdentifier(pathname: string): string | null {
+  const match = /^\/programs\/([^/]+)\/?$/.exec(pathname);
+  if (!match) return null;
+  let segment: string;
+  try {
+    segment = decodeURIComponent(match[1]);
+  } catch {
+    return null;
+  }
+  if (STATIC_PROGRAM_SEGMENTS.has(segment) || !PROGRAM_IDENTIFIER_PATTERN.test(segment)) return null;
+  return segment;
+}
+
+/**
+ * Absolute URL to 308 to when a program page is requested on the wrong brand's domain, else
+ * null. The host comes only from the API's brand data (owner.brandUrl), never from the request;
+ * the request host is only compared. Query string is carried over.
+ */
+export function getCrossBrandProgramRedirect(params: {
+  requestHost: string | null | undefined;
+  knownBrandUrls: ReadonlyArray<string | null | undefined>;
+  owner: ProgramOwner | null;
+  search: string;
+}): string | null {
+  const { requestHost, knownBrandUrls, owner, search } = params;
+  if (!owner) return null;
+  if (!isProgramOnOtherBrand(requestHost, knownBrandUrls, owner.brandUrl)) return null;
+  const target = brandProgramUrl(owner.brandUrl, owner.slug);
+  return target ? `${target}${search}` : null;
+}
+
 const getDefaultBrandUrl = (): string | null => {
   const raw = process.env.NEXT_PUBLIC_BRAND_DOMAIN || process.env.YBB_BRAND_DOMAIN;
   if (!raw) return null;
@@ -112,12 +181,12 @@ async function getBrandStatus(brandUrl: string): Promise<BrandStatus> {
     });
 
     if (res.status === 404) {
-      return cache({ exists: false, maintenance: false });
+      return cache({ exists: false, maintenance: false, knownBrandUrls: [] });
     }
 
     if (!res.ok) {
       // Transient/non-404 error: fail open, don't cache so the next request retries.
-      return { exists: true, maintenance: false };
+      return { exists: true, maintenance: false, knownBrandUrls: [] };
     }
 
     const json = (await res.json()) as {
@@ -127,19 +196,76 @@ async function getBrandStatus(brandUrl: string): Promise<BrandStatus> {
         maintenance?: {
           is_maintenance_mode?: boolean;
         };
+        available_brands?: Array<{ website_url?: string | null }>;
       } | null;
     };
 
     return cache({
       exists: true,
       maintenance: Boolean(json?.data?.maintenance?.is_maintenance_mode),
+      knownBrandUrls: (json?.data?.available_brands ?? [])
+        .map((brand) => brand?.website_url)
+        .filter((url): url is string => typeof url === 'string' && url.length > 0),
     });
   } catch {
     if (cached) {
       return cached.value;
     }
     // Network error with no cached value: fail open.
-    return { exists: true, maintenance: false };
+    return { exists: true, maintenance: false, knownBrandUrls: [] };
+  }
+}
+
+function cacheProgramOwner(identifier: string, value: ProgramOwner | null, ttlMs: number): void {
+  if (programOwnerCache.size >= PROGRAM_OWNER_CACHE_MAX_ENTRIES && !programOwnerCache.has(identifier)) {
+    // Map iterates in insertion order, so the first key is the oldest entry.
+    const oldest = programOwnerCache.keys().next().value;
+    if (oldest !== undefined) programOwnerCache.delete(oldest);
+  }
+  programOwnerCache.set(identifier, { value, expiresAt: Date.now() + ttlMs });
+}
+
+// Owning brand of a program, from GET /v1/programs/<identifier> (not brand-scoped, so no brand
+// header). Fails open: timeout, network error or a non-OK/non-404 status returns null and is NOT
+// cached, so the next request retries; the page's own soft redirect stays as the fallback.
+async function getProgramOwner(request: NextRequest, identifier: string): Promise<ProgramOwner | null> {
+  const cached = programOwnerCache.get(identifier);
+  if (cached && cached.expiresAt > Date.now()) return cached.value;
+
+  const { signal, cleanup } = withTimeoutSignal(PROGRAM_OWNER_FETCH_TIMEOUT_MS);
+  try {
+    const url = new URL(`/v1/programs/${encodeURIComponent(identifier)}`, API_BASE_URL);
+    // basic still carries slug and brand.websiteUrl at a twentieth of the full payload.
+    url.searchParams.set('include', 'basic');
+    const res = await fetch(url.toString(), {
+      method: 'GET',
+      // Caller's address passed through so the API throttles the visitor, not this container.
+      headers: { 'Content-Type': 'application/json', ...forwardedForHeader(request) },
+      cache: 'no-store',
+      signal,
+    });
+
+    if (res.status === 404) {
+      cacheProgramOwner(identifier, null, PROGRAM_OWNER_MISS_TTL_MS);
+      return null;
+    }
+    if (!res.ok) return null;
+
+    const json = (await res.json()) as {
+      data?: { slug?: string; brand?: { websiteUrl?: string | null } | null } | null;
+    };
+    const slug = json?.data?.slug;
+    const brandUrl = json?.data?.brand?.websiteUrl;
+    const owner =
+      typeof slug === 'string' && slug && typeof brandUrl === 'string' && brandUrl.trim()
+        ? { slug, brandUrl }
+        : null;
+    cacheProgramOwner(identifier, owner, owner ? PROGRAM_OWNER_CACHE_TTL_MS : PROGRAM_OWNER_MISS_TTL_MS);
+    return owner;
+  } catch {
+    return null;
+  } finally {
+    cleanup();
   }
 }
 
@@ -292,7 +418,7 @@ export async function middleware(request: NextRequest) {
     pathname === '/favicon.ico';
 
   if (!isExemptRoute) {
-    const { exists, maintenance } = await getBrandStatus(brandUrl);
+    const { exists, maintenance, knownBrandUrls } = await getBrandStatus(brandUrl);
 
     // No brand resolves for this domain: show a friendly, brand-neutral page.
     // Rewrite (not redirect) so the user keeps their URL and there's no flash.
@@ -300,6 +426,37 @@ export async function middleware(request: NextRequest) {
       const url = request.nextUrl.clone();
       url.pathname = '/unavailable';
       return NextResponse.rewrite(url);
+    }
+
+    // A program page on another brand's domain gets a real 308 to the owning brand. Runs before
+    // the maintenance branch: it serves nothing from this domain and the target is the permanent
+    // answer whatever this brand's maintenance state is. After the ?r= branch above, which keeps
+    // its behaviour. Document navigations only (GET/HEAD, not RSC fetches); the page's soft
+    // redirect and canonical remain the fallback for everything else.
+    const programIdentifier =
+      (request.method === 'GET' || request.method === 'HEAD') && !request.headers.has('rsc')
+        ? getProgramPageIdentifier(pathname)
+        : null;
+    // Gate only (saves the API call on localhost/previews); the decision itself is
+    // getCrossBrandProgramRedirect -> isProgramOnOtherBrand.
+    const requestKey = brandDomainKey(hostname);
+    if (
+      programIdentifier &&
+      requestKey &&
+      knownBrandUrls.some((url) => brandDomainKey(url) === requestKey)
+    ) {
+      const target = getCrossBrandProgramRedirect({
+        requestHost: hostname,
+        knownBrandUrls,
+        owner: await getProgramOwner(request, programIdentifier),
+        search: nextUrl.search,
+      });
+      if (target) {
+        return NextResponse.redirect(target, {
+          status: 308,
+          headers: { 'Cache-Control': CROSS_BRAND_REDIRECT_CACHE_CONTROL },
+        });
+      }
     }
 
     if (maintenance) {
