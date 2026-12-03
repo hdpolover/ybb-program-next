@@ -3,6 +3,7 @@ import type { NextRequest } from 'next/server';
 import { getServerApiBaseUrl } from '@/lib/server/apiBaseUrl';
 import { refreshSessionForRequest } from '@/lib/auth/sessionRefresh';
 import { withTimeoutSignal } from '@/lib/api/fetchWithTimeout';
+import { forwardedForHeader } from '@/lib/server/forwardedFor';
 import { brandDomainKey, brandProgramUrl, isProgramOnOtherBrand } from '@/lib/programs/brandProgramUrl';
 
 const API_BASE_URL = getServerApiBaseUrl();
@@ -20,6 +21,9 @@ const PROGRAM_OWNER_CACHE_TTL_MS = 5 * 60_000;
 const PROGRAM_OWNER_MISS_TTL_MS = 30_000;
 const PROGRAM_OWNER_CACHE_MAX_ENTRIES = 500;
 const PROGRAM_OWNER_FETCH_TIMEOUT_MS = 1_500;
+// A bare 308 is cached by browsers with no expiry. An hour keeps it a permanent redirect for
+// crawlers while a program moved to another brand, or a corrected brand URL, heals on its own.
+const CROSS_BRAND_REDIRECT_CACHE_CONTROL = 'public, max-age=3600';
 const PROGRAM_IDENTIFIER_PATTERN = /^[A-Za-z0-9_-]{1,200}$/;
 // Static routes living next to app/programs/[slug]. They are not program identifiers, so they must
 // never cost an API call or redirect. Edge middleware cannot read the filesystem; the
@@ -224,16 +228,19 @@ function cacheProgramOwner(identifier: string, value: ProgramOwner | null, ttlMs
 // Owning brand of a program, from GET /v1/programs/<identifier> (not brand-scoped, so no brand
 // header). Fails open: timeout, network error or a non-OK/non-404 status returns null and is NOT
 // cached, so the next request retries; the page's own soft redirect stays as the fallback.
-async function getProgramOwner(identifier: string): Promise<ProgramOwner | null> {
+async function getProgramOwner(request: NextRequest, identifier: string): Promise<ProgramOwner | null> {
   const cached = programOwnerCache.get(identifier);
   if (cached && cached.expiresAt > Date.now()) return cached.value;
 
   const { signal, cleanup } = withTimeoutSignal(PROGRAM_OWNER_FETCH_TIMEOUT_MS);
   try {
     const url = new URL(`/v1/programs/${encodeURIComponent(identifier)}`, API_BASE_URL);
+    // basic still carries slug and brand.websiteUrl at a twentieth of the full payload.
+    url.searchParams.set('include', 'basic');
     const res = await fetch(url.toString(), {
       method: 'GET',
-      headers: { 'Content-Type': 'application/json' },
+      // Caller's address passed through so the API throttles the visitor, not this container.
+      headers: { 'Content-Type': 'application/json', ...forwardedForHeader(request) },
       cache: 'no-store',
       signal,
     });
@@ -441,10 +448,15 @@ export async function middleware(request: NextRequest) {
       const target = getCrossBrandProgramRedirect({
         requestHost: hostname,
         knownBrandUrls,
-        owner: await getProgramOwner(programIdentifier),
+        owner: await getProgramOwner(request, programIdentifier),
         search: nextUrl.search,
       });
-      if (target) return NextResponse.redirect(target, 308);
+      if (target) {
+        return NextResponse.redirect(target, {
+          status: 308,
+          headers: { 'Cache-Control': CROSS_BRAND_REDIRECT_CACHE_CONTROL },
+        });
+      }
     }
 
     if (maintenance) {
