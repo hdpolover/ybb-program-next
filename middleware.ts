@@ -188,8 +188,10 @@ async function getBrandStatus(request: NextRequest, brandUrl: string): Promise<B
     }
 
     if (!res.ok) {
-      // Transient/non-404 error: fail open, don't cache so the next request retries.
-      return { exists: true, maintenance: false, knownBrandUrls: [] };
+      // Transient/non-404 error (5xx, or a 429 for this caller): keep the last known answer so a
+      // throttled visitor does not slip past maintenance mode; with none, fail open. Not cached,
+      // so the next request retries.
+      return cached?.value ?? { exists: true, maintenance: false, knownBrandUrls: [] };
     }
 
     const json = (await res.json()) as {
