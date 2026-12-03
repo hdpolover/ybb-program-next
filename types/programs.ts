@@ -197,6 +197,8 @@ export type OtherProgramsItem = {
   brand_logo: string | null;
   start_date: string | null;
   location: string | null;
+  /** Owning brand's website (e.g. https://chinayouthsummit.com); absent on older cached payloads. */
+  brand_url?: string | null;
 };
 
 export type OtherProgramsSection = {
