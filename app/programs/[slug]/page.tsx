@@ -106,7 +106,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const program = await getProgramDetail(slug, host);
   if (!program) return {};
 
-  const title = program.metaTitle?.trim() || program.name;
+  // Not metaTitle: admins have been filling it with keyword lists, which made a useless tab title.
+  const title = program.name;
   const description =
     program.metaDescription?.trim() ||
     program.shortDescription?.trim() ||
@@ -143,7 +144,6 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
 
   const owningBrandUrl = await getOwningBrandUrl(program);
   if (owningBrandUrl) permanentRedirect(owningBrandUrl);
-
 
   // eslint-disable-next-line react-hooks/purity -- server component, Date.now() is safe here; function runs once per request, not on re-render
   const now = Date.now();
