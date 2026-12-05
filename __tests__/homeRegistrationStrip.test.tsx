@@ -282,10 +282,13 @@ describe('HomeRegistrationStrip', () => {
             // A second edition, so the countdown path is actually reached and
             // this asserts "the window ended", not "there is only one edition".
             {
+              // Its window has not started, so Edition A stays the default tab.
               program_name: 'Edition B',
               status: 'open',
               registration_dates: { open: '2026-01-01T00:00:00.000Z', close: '2027-12-05T00:00:00.000Z' },
-              registration_types: [tier()],
+              registration_types: [
+                tier({ validity_periods: [{ start_date: '2099-01-01T00:00:00.000Z', end_date: '2099-02-01T00:00:00.000Z' }] }),
+              ],
             },
           ]}
         />,
