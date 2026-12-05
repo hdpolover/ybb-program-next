@@ -15,10 +15,13 @@ export type ValidityPeriod = RegistrationValidityPeriod;
  * category's CTA and payment option when no period covers "now". A single tier
  * therefore accumulates a chain of windows: in production, 10 to 22 of them.
  *
- * Only the DEFAULT period is shown: the first one, the deadline published in
- * the guideline. Extensions are operational and deliberately never advertised -
- * an applicant who learns the date always slips stops treating the first
- * deadline as real, which is exactly what the staged windows exist to prevent.
+ * The card shows (ops sheet item 152, 2026-12-05):
+ * - while registration is running: the default period's start up to the end of
+ *   the window covering today, so an extension reads "5 Sept - 5 Jan", then
+ *   "5 Sept - 6 Jan" during a one-day extension;
+ * - otherwise (not open yet, between windows, or after the last extension): the
+ *   DEFAULT period, the deadline published in the guideline, so once it is all
+ *   over nobody learns that the date always slips.
  *
  * DISPLAY ONLY. Eligibility and payment gating still use the per-period logic
  * elsewhere; a participant must not become ineligible because a label looks
@@ -76,35 +79,20 @@ function formatPeriodDay(value: string): string {
 }
 
 /**
- * The period a card shows, as a from/to pair: the tier's DEFAULT window, whole.
- *
- * This label has now been reversed three times. The first two rounds argued
- * over WHICH EXTENSION to print - "open since" the run start (b16f74f) against
- * the current window's end (e99d01a) - and each was correct that the other was
- * wrong. The premise they shared was the actual mistake: an extension is an
- * operational date, never a published one, so none of them belongs on the card.
- * The default period does, and it does not move, so there is nothing here for a
- * fourth round to reverse.
- *
- * Consequence to expect, and it is intended: during an extension a card reads
- * "Open" beside dates that have already passed. The badge answers "can I still
- * apply", the label answers "what was the deadline". Both are true, and the
- * gap between them is the point - it is what stops applicants from treating
- * the published deadline as negotiable.
- *
- * `now` is unused: the label is deliberately time-invariant. It stays in the
- * signature because three call sites pass it and the countdown beside it is
- * still very much time-dependent.
+ * The period a card shows, as a from/to pair. Rule and reasons: see the top of
+ * this file. `now` must be the same clock the badge and countdown use.
  */
 export function getRegistrationPeriodLabel(
   periods: ValidityPeriod[] | undefined,
-  _now: Date = new Date(),
+  now: Date = new Date(),
 ): string {
-  const chosen = pickDefaultWindow(parseRegistrationWindows(periods));
+  const parsed = parseRegistrationWindows(periods);
+  const chosen = pickDefaultWindow(parsed);
   if (!chosen) return "TBD";
 
+  const current = pickCurrentWindow(parsed, now.getTime());
   const from = formatPeriodDay(chosen.period.start_date);
-  const to = formatPeriodDay(chosen.period.end_date);
+  const to = formatPeriodDay((current ?? chosen).period.end_date);
   // A single-day window reads better unrepeated.
   return from === to ? from : `${from} - ${to}`;
 }
