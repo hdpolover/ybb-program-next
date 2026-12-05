@@ -5,14 +5,38 @@
 // this rule. Exporting it from the client component threw at runtime
 // ("Attempted to call pickDefaultEditionIndex() from the server").
 
+import {
+  getEditionRegistrationPhase,
+  type RegistrationDates,
+  type RegistrationTierLike,
+} from '@/lib/registration/isRegistrationOpen';
+
+type EditionLike = {
+  status?: string;
+  year?: number;
+  registration_types?: RegistrationTierLike[] | null;
+  registration_dates?: RegistrationDates;
+};
+
+/** 'open' program-side AND, when the edition carries its fee tiers, a tier
+ * window covering now. MEYS 6th on 2026-12-05: program close date still today,
+ * last tier window ended 30 Nov, so the homepage featured an edition whose
+ * cards all said Closed while the 7th was genuinely open. */
+function isPurchasable(edition: EditionLike, now: Date): boolean {
+  if (edition.status !== 'open') return false;
+  if (!edition.registration_types?.length) return true;
+  return getEditionRegistrationPhase(edition.registration_types, edition.registration_dates, now) === 'open';
+}
+
 /**
  * The edition a visitor should land on: the running one with the closest
  * deadline, else the newest. Editions arrive ordered soonest close first
- * (see home.strategy.ts), so the running one is the first 'open' entry.
+ * (see home.strategy.ts), so the running one is the first open entry, and an
+ * edition someone can actually register for beats one that is open in name only.
  */
-export function pickDefaultEditionIndex(
-  editions: { status?: string; year?: number }[],
-): number {
+export function pickDefaultEditionIndex(editions: EditionLike[], now: Date = new Date()): number {
+  const purchasableIndex = editions.findIndex((edition) => isPurchasable(edition, now));
+  if (purchasableIndex >= 0) return purchasableIndex;
   const openIndex = editions.findIndex((edition) => edition.status === 'open');
   if (openIndex >= 0) return openIndex;
   if (editions.length === 0) return 0;
@@ -35,7 +59,7 @@ export function pickDefaultEditionIndex(
  * was shown.
  */
 export function resolveSignupEditionSlug(
-  editions: { program_slug?: string; status?: string; year?: number }[],
+  editions: (EditionLike & { program_slug?: string })[],
   requestedSlug: string,
 ): string {
   if (editions.length === 0) return '';
