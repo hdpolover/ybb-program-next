@@ -6,9 +6,7 @@ import {
 
 // The real China Youth Summit 2026 "Registration Fee (Fully Funded)" windows,
 // copied from production. One genuine window, then a chain of admin-appended
-// one-day extensions. Only the FIRST window may be rendered: the extensions are
-// operational dates that were never published, and the chain must never be
-// accumulated into one long span either.
+// extensions.
 const CHINA_FF_PERIODS = [
   { start_date: '2026-04-14', end_date: '2026-07-15' },
   { start_date: '2026-07-15', end_date: '2026-07-16' },
@@ -22,63 +20,67 @@ const CHINA_FF_PERIODS = [
   { start_date: '2026-08-20', end_date: '2026-08-21' },
 ];
 
+// The real KYS 4th windows behind ops sheet item 152: 5 Sept - 20 Nov
+// published, extended to 5 Jan, then one-day extensions to 10 Jan.
+const KYS4_PERIODS = [
+  ['2026-09-04T17:00:00.000Z', '2026-11-20T16:59:00.000Z'],
+  ['2026-11-20T16:59:00.000Z', '2026-11-21T16:59:00.000Z'],
+  ['2026-11-21T16:59:00.000Z', '2026-11-22T16:59:00.000Z'],
+  ['2026-11-22T16:59:00.000Z', '2027-01-05T16:59:00.000Z'],
+  ['2027-01-05T16:59:00.000Z', '2027-01-06T16:59:00.000Z'],
+  ['2027-01-06T16:59:00.000Z', '2027-01-07T16:59:00.000Z'],
+  ['2027-01-07T16:59:00.000Z', '2027-01-08T16:59:00.000Z'],
+  ['2027-01-08T16:59:00.000Z', '2027-01-09T16:59:00.000Z'],
+  ['2027-01-09T16:59:00.000Z', '2027-01-10T16:59:00.000Z'],
+].map(([start_date, end_date]) => ({ start_date, end_date }));
+
 describe('getRegistrationPeriodLabel', () => {
   const at = (iso: string) => new Date(iso);
 
-  // The published deadline is the only date a card may advertise. Showing the
-  // live extension instead made a registration open since April read as
-  // "4 Sept - 5 Sept" on MEYS, and taught applicants that the date always slips.
-  it('prints the default period, never the extension covering today', () => {
-    const label = getRegistrationPeriodLabel(CHINA_FF_PERIODS, at('2026-07-16T09:00:00+07:00'));
+  it('follows the running extension, then falls back to the published period (item 152)', () => {
+    const label = (iso: string) => getRegistrationPeriodLabel(KYS4_PERIODS, at(iso));
 
+    expect(label('2026-10-01T09:00:00+07:00')).toBe('5 Sept 2026 - 20 Nov 2026');
+    expect(label('2026-12-05T09:00:00+07:00')).toBe('5 Sept 2026 - 5 Jan 2027');
+    expect(label('2027-01-06T09:00:00+07:00')).toBe('5 Sept 2026 - 6 Jan 2027');
+    expect(label('2027-01-10T09:00:00+07:00')).toBe('5 Sept 2026 - 10 Jan 2027');
+    // All over: back to the guideline date, so the extensions stay unadvertised.
+    expect(label('2027-01-11T09:00:00+07:00')).toBe('5 Sept 2026 - 20 Nov 2026');
+  });
+
+  it('shows the published period before registration opens', () => {
+    expect(getRegistrationPeriodLabel(KYS4_PERIODS, at('2026-08-01T09:00:00+07:00'))).toBe(
+      '5 Sept 2026 - 20 Nov 2026',
+    );
+  });
+
+  it('never accumulates the chain into one long span once it has lapsed', () => {
+    const label = getRegistrationPeriodLabel(CHINA_FF_PERIODS, at('2026-12-01T09:00:00+07:00'));
     expect(label).toBe('14 Apr 2026 - 15 Jul 2026');
-
-    // Not the end of today's one-day extension, and not the chain's final end
-    // either - the two answers the previous two revisions each argued for.
-    expect(label).not.toContain('17 Jul');
     expect(label).not.toContain('21 Aug');
   });
 
-  // The whole point of the rule: the same tier reads identically in April, in
-  // the middle of the extension ladder, and long after it has all lapsed.
-  it('is time-invariant, the label never moves as extensions come and go', () => {
-    const labels = [
-      '2026-05-01T09:00:00+07:00',
-      '2026-07-16T09:00:00+07:00',
-      '2026-08-20T09:00:00+07:00',
-      '2026-12-01T09:00:00+07:00',
-    ].map((iso) => getRegistrationPeriodLabel(CHINA_FF_PERIODS, at(iso)));
-
-    expect(new Set(labels).size).toBe(1);
-    expect(labels[0]).toBe('14 Apr 2026 - 15 Jul 2026');
-  });
-
-  it('shows the default period even when the tier closed and later reopened', () => {
-    // Open Apr - Jul, shut for a month, reopened in August. August is still a
-    // reopening, not the published period, so it stays off the card.
+  it('shows the reopening while it runs when the tier closed and later reopened', () => {
     const withGap = [
       { start_date: '2026-04-14', end_date: '2026-07-15' },
       { start_date: '2026-08-20', end_date: '2026-08-25' },
     ];
 
-    const label = getRegistrationPeriodLabel(withGap, at('2026-08-21T09:00:00+07:00'));
-
-    expect(label).toBe('14 Apr 2026 - 15 Jul 2026');
-    expect(label).not.toContain('Aug');
+    expect(getRegistrationPeriodLabel(withGap, at('2026-08-21T09:00:00+07:00'))).toBe('14 Apr 2026 - 25 Aug 2026');
+    expect(getRegistrationPeriodLabel(withGap, at('2026-09-01T09:00:00+07:00'))).toBe('14 Apr 2026 - 15 Jul 2026');
   });
 
-  it('understates rather than overstates when two periods share a start', () => {
-    // Real MEYS fully-funded rot: 28 Jul - 31 Aug alongside 28 Jul - 1 Sep. The
-    // earlier end is the original published deadline; printing 1 Sep would tell
-    // an applicant they have a day longer than the guideline promised.
+  it('uses the deadline that actually applies when two running windows overlap', () => {
+    // Real MEYS fully-funded rot: 28 Jul - 31 Aug alongside 28 Jul - 1 Sep.
+    // Eligibility holds until 1 Sep, so that is the end while both run; once
+    // lapsed, the earlier end is the original published deadline.
     const periods = [
       { start_date: '2026-07-28', end_date: '2026-08-31' },
       { start_date: '2026-07-28', end_date: '2026-09-01' },
       { start_date: '2026-09-01', end_date: '2026-09-02' },
     ];
-    const label = getRegistrationPeriodLabel(periods, at('2026-08-30T09:00:00+07:00'));
-
-    expect(label).toBe('28 Jul 2026 - 31 Aug 2026');
+    expect(getRegistrationPeriodLabel(periods, at('2026-08-30T09:00:00+07:00'))).toBe('28 Jul 2026 - 1 Sept 2026');
+    expect(getRegistrationPeriodLabel(periods, at('2026-10-01T09:00:00+07:00'))).toBe('28 Jul 2026 - 31 Aug 2026');
   });
 
   it('does not fall forward to an upcoming window when today sits in a gap', () => {
