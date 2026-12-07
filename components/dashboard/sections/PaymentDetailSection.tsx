@@ -38,6 +38,7 @@ import { formatDeadlineLocal } from '@/lib/format/deadline';
 import { toRegistrationCategory, trackProgramFeePaid, trackPurchase } from '@/lib/analytics/pixels';
 import { useDashboardData } from '@/components/dashboard/DashboardDataContext';
 import { mailNotice } from '@/lib/dashboard/mailNotice';
+import FileDownloadButton from '@/components/ui/FileDownloadButton';
 
 const paymentsTheme = componentsTheme.dashboardPayments;
 
@@ -897,24 +898,25 @@ export default function PaymentDetailSection({ paymentId }: PaymentDetailSection
             </div>
             <div className={paymentsTheme.detailQuickActionsBody}>
               {hasPaymentActivity ? (
-                <a
-                  href={`/api/portal/payments/${paymentId}/invoice`}
-                  download
+                <FileDownloadButton
+                  url={`/api/portal/payments/${paymentId}/invoice`}
+                  fallbackName={`invoice-${paymentId}.pdf`}
                   className={paymentsTheme.detailQuickPrimaryButton}
                 >
                   <Download className="h-4 w-4" />
                   <span>Download Invoice</span>
-                </a>
+                </FileDownloadButton>
               ) : null}
 
               {effectiveStatus === 'paid' ? (
-                <a
-                  href={`/api/portal/payments/${paymentId}/receipt`}
+                <FileDownloadButton
+                  url={`/api/portal/payments/${paymentId}/receipt`}
+                  fallbackName={`receipt-${paymentId}.pdf`}
                   className={paymentsTheme.detailQuickSecondaryLink}
                 >
                   <Download className="h-4 w-4" />
                   <span>Download Receipt</span>
-                </a>
+                </FileDownloadButton>
               ) : null}
 
               <a

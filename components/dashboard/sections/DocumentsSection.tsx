@@ -27,6 +27,7 @@ import { useHydrated } from '@/hooks/useHydrated';
 import { useDashboardData } from '@/components/dashboard/DashboardDataContext';
 import { mailNotice } from '@/lib/dashboard/mailNotice';
 import SignedCopyUpload from '@/components/dashboard/sections/documents/SignedCopyUpload';
+import FileDownloadButton from '@/components/ui/FileDownloadButton';
 
 const TABS = ['All', 'Upload Required', 'Can Generate', 'Reference'] as const;
 type TabKey = (typeof TABS)[number];
@@ -839,14 +840,14 @@ export default function DocumentsSection() {
                           Document No. {item.documentNumber}
                         </p>
                       )}
-                      <a
-                        href={appendProgramId('/api/portal/loa/download', activeProgramId)}
-                        download
+                      <FileDownloadButton
+                        url={appendProgramId('/api/portal/loa/download', activeProgramId)}
+                        fallbackName="Invitation Letter.pdf"
                         className="inline-flex items-center gap-1 text-[11px] font-medium text-blue-600 hover:underline"
                       >
                         <Download className="h-3.5 w-3.5" />
                         Download Invitation Letter
-                      </a>
+                      </FileDownloadButton>
                     </div>
                   )}
 
