@@ -6,7 +6,7 @@
 // case (its own cards, guidelines and Instagram feed), while staying
 // byte-identical to today for every brand with a single program.
 
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, within, fireEvent } from '@testing-library/react';
 import HomeRegistrationStrip from '@/components/sections/HomeRegistrationStrip';
 import { pickDefaultEditionIndex } from '@/lib/registration/edition';
@@ -35,6 +35,14 @@ function tier(overrides: Partial<{
 }
 
 describe('HomeRegistrationStrip', () => {
+  // Fixtures carry fixed 2026 windows; without a pinned clock they expire and the
+  // "open" cards (and the committed snapshot) silently flip to closed.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-11-01T00:00:00.000Z'));
+  });
+  afterEach(() => vi.useRealTimers());
+
   // Locks what a single-edition brand actually renders. Five other live brand
   // domains go through here. The fixture uses the PRODUCTION shape (a one entry
   // `programs` array), because the API always sends it: a snapshot of the legacy
