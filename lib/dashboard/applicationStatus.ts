@@ -74,7 +74,7 @@ export function deriveApplicationStatus(
     return {
       tone: 'info',
       title: `${program} has ended`,
-      body: `This application was for ${program}, which has already taken place, so it is no longer in any selection. Each edition needs its own application.${join}`,
+      body: `This application was for ${program}, which has already taken place. Each edition needs its own application.${join}`,
     };
   }
 

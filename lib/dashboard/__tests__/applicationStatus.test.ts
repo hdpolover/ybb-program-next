@@ -121,7 +121,7 @@ describe('deriveApplicationStatus', () => {
     for (const category of ['fully_funded', 'self_funded']) {
       const v = derive({ category, isProgramClosed: true });
       expect(v).toMatchObject({ tone: 'info', title: 'MEYS 2027 has ended' });
-      expect(v?.body).toContain('no longer in any selection');
+      expect(v?.body).toContain('Each edition needs its own application');
       expect(v?.body).not.toContain('Apply for');
     }
   });
