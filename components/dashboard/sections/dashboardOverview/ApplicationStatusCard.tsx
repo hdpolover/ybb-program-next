@@ -18,8 +18,8 @@ const TONE: Record<ApplicationStatusTone, { card: string; icon: string; Icon: ty
 
 /** Static status card: no hover states; only the CTA is interactive. */
 export default function ApplicationStatusCard({ onSwitch }: { onSwitch?: () => void }) {
-  const { dashboardSummary } = useDashboardData();
-  const view = deriveApplicationStatus(dashboardSummary?.activeApplication);
+  const { dashboardSummary, me } = useDashboardData();
+  const view = deriveApplicationStatus(dashboardSummary?.activeApplication, new Date(), me?.joinableProgram?.name);
   if (!view) return null;
 
   const { card, icon, Icon } = TONE[view.tone];

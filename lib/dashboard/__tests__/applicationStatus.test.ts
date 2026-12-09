@@ -117,6 +117,26 @@ describe('deriveApplicationStatus', () => {
     expect(deriveApplicationStatus(undefined, NOW)).toBeNull();
   });
 
+  it('9: submitted application on an ended program says so instead of claiming a selection', () => {
+    for (const category of ['fully_funded', 'self_funded']) {
+      const v = derive({ category, isProgramClosed: true });
+      expect(v).toMatchObject({ tone: 'info', title: 'MEYS 2027 has ended' });
+      expect(v?.body).toContain('Each edition needs its own application');
+      expect(v?.body).not.toContain('Apply for');
+    }
+  });
+
+  it('9: ended program names the joinable edition when known', () => {
+    const v = deriveApplicationStatus({ ...base, isProgramClosed: true }, NOW, 'MEYS 2028');
+    expect(v?.body).toContain('Registration for MEYS 2028 is open: use the Apply for MEYS 2028 button on this page.');
+  });
+
+  it('9: closed program leaves drafts and old APIs untouched', () => {
+    expect(derive({ status: 'draft', isProgramClosed: true })).toMatchObject({ title: 'Not submitted yet' });
+    expect(derive({ isProgramClosed: false })).toMatchObject({ title: 'In Fully Funded selection' });
+    expect(derive({})).toMatchObject({ title: 'In Fully Funded selection' });
+  });
+
   it('falls back to generic wording when programName and category are missing', () => {
     const v = derive({ status: 'draft', isSubmissionClosed: true, programName: undefined, category: undefined });
     expect(v?.body).toContain('You started an application for the program');

@@ -53,6 +53,8 @@ export type PortalDashboardSummary = {
     fundingDecision?: 'awarded' | 'not_awarded' | null;
     /** ISO, program-level. */
     fundingResultsAnnouncedAt?: string | null;
+    /** Program already completed or cancelled; absent on older API builds. */
+    isProgramClosed?: boolean;
   };
   alerts?: Array<{
     id?: string;
