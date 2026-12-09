@@ -32,6 +32,7 @@ const CATEGORY_LABEL = { fully_funded: 'Fully Funded', self_funded: 'Self Funded
 export function deriveApplicationStatus(
   application: ActiveApplication | null | undefined,
   now: Date = new Date(),
+  joinableProgramName?: string,
 ): ApplicationStatusView | null {
   if (!application) return null;
   const { status, category } = application;
@@ -64,6 +65,18 @@ export function deriveApplicationStatus(
   }
 
   if (status !== 'submitted') return null;
+
+  // Each edition needs its own application; an ended program has no selection left to wait for.
+  if (application.isProgramClosed === true) {
+    const join = joinableProgramName
+      ? ` Registration for ${joinableProgramName} is open: use the Apply for ${joinableProgramName} button on this page.`
+      : '';
+    return {
+      tone: 'info',
+      title: `${program} has ended`,
+      body: `This application was for ${program}, which has already taken place, so it is no longer in any selection. Each edition needs its own application.${join}`,
+    };
+  }
 
   if (category === 'self_funded') {
     return {
