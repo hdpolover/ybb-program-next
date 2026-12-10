@@ -532,7 +532,10 @@ export default function PaymentDetailSection({ paymentId }: PaymentDetailSection
       {
         value: amount,
         currency,
-        content_name: invoice.label?.trim() || undefined,
+        // The fee type, not the display label: Meta custom conversions split
+        // program_fee_1 / program_fee_2 (batch 1 / 2) on this, and the API's
+        // server-side twin sends the same raw value.
+        content_name: invoice.category || undefined,
       },
       undefined,
       `${isRegistrationFee ? 'purchase' : 'programfee'}_${invoice.id}`,
