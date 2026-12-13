@@ -98,21 +98,15 @@ export type AuthMeData = {
   activeRole?: ActiveRole;
 };
 
-export type ParticipantOnboardingData = {
-  profileCompletionPercentage?: number;
-  displayName?: string;
-  fullName?: string;
-  originCity?: string;
-  originState?: string;
-  originCountry?: string;
-};
-
 export type ParticipantMeData = {
   id?: string;
   profileCompletionPercentage?: number;
   displayName?: string;
   fullName?: string;
   profilePictureUrl?: string;
+  originCity?: string;
+  /** ISO code; a plain name when onboarding could not match one. */
+  originCountry?: string;
 };
 
 export type { AmbassadorData, AmbassadorReferral, AmbassadorReferralStatus };
@@ -121,7 +115,6 @@ type DashboardDataContextValue = {
   dashboardSummary: PortalDashboardSummary | null;
   isDashboardSummaryLoading: boolean;
   me: AuthMeData | null;
-  onboarding: ParticipantOnboardingData | null;
   participantProfile: ParticipantMeData | null;
   ambassadorData: AmbassadorData | null;
   isAmbassador: boolean;
@@ -132,7 +125,6 @@ const DashboardDataContext = createContext<DashboardDataContextValue>({
   dashboardSummary: null,
   isDashboardSummaryLoading: false,
   me: null,
-  onboarding: null,
   participantProfile: null,
   ambassadorData: null,
   isAmbassador: false,
@@ -143,7 +135,6 @@ export function DashboardDataProvider({
   dashboardSummary,
   isDashboardSummaryLoading,
   me,
-  onboarding,
   participantProfile,
   ambassadorData,
   isAmbassador,
@@ -153,7 +144,6 @@ export function DashboardDataProvider({
   dashboardSummary: PortalDashboardSummary | null;
   isDashboardSummaryLoading: boolean;
   me: AuthMeData | null;
-  onboarding: ParticipantOnboardingData | null;
   participantProfile: ParticipantMeData | null;
   ambassadorData: AmbassadorData | null;
   isAmbassador: boolean;
@@ -166,7 +156,6 @@ export function DashboardDataProvider({
         dashboardSummary,
         isDashboardSummaryLoading,
         me,
-        onboarding,
         participantProfile,
         ambassadorData,
         isAmbassador,

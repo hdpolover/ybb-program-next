@@ -11,7 +11,6 @@ import {
   DashboardDataProvider,
   type AuthMeData,
   type ParticipantMeData,
-  type ParticipantOnboardingData,
   type PortalDashboardSummary,
   type AmbassadorData,
 } from '@/components/dashboard/DashboardDataContext';
@@ -73,6 +72,8 @@ function toParticipantMeData(payload: unknown): ParticipantMeData | null {
     displayName: typeof payload.displayName === 'string' ? payload.displayName : undefined,
     fullName: typeof payload.fullName === 'string' ? payload.fullName : undefined,
     profilePictureUrl: typeof payload.profilePictureUrl === 'string' ? payload.profilePictureUrl : undefined,
+    originCity: typeof payload.originCity === 'string' ? payload.originCity : undefined,
+    originCountry: typeof payload.originCountry === 'string' ? payload.originCountry : undefined,
   };
 
   return Object.values(participant).some((value) => value !== undefined) ? participant : null;
@@ -173,8 +174,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const searchTheme = componentsTheme.dashboardSearch;
   const [me, setMe] = useState<AuthMeData | null>(null);
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- setter intentionally unused; onboarding is read-only in this layout
-  const [onboarding, setOnboarding] = useState<ParticipantOnboardingData | null>(null);
   const [participantProfile, setParticipantProfile] = useState<ParticipantMeData | null>(null);
   const [dashboardSummary, setDashboardSummary] = useState<PortalDashboardSummary | null>(null);
   const [isDashboardSummaryLoading, setIsDashboardSummaryLoading] = useState(true);
@@ -429,8 +428,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const greetingName =
     participantProfile?.displayName?.trim() ||
     participantProfile?.fullName?.trim() ||
-    onboarding?.displayName?.trim() ||
-    onboarding?.fullName?.trim() ||
     'Participant';
   const userMenuName =
     (isAmbassador ? ambassadorData?.fullName?.trim() : '') ||
@@ -491,7 +488,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           dashboardSummary={dashboardSummary}
           isDashboardSummaryLoading={isDashboardSummaryLoading}
           me={me}
-          onboarding={onboarding}
           participantProfile={participantProfile}
           ambassadorData={ambassadorData}
           isAmbassador={isAmbassador}
