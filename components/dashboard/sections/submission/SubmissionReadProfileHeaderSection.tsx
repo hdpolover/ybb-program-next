@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { Country } from "country-state-city";
 import { Eye, EyeOff, Loader2, PencilLine } from "lucide-react";
 import { useRef, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -24,7 +25,7 @@ const ACCEPTED_TYPES = "image/jpeg,image/png,image/webp,image/gif,image/heic,ima
 const MAX_SIZE_MB = Math.round(MAX_UPLOAD_BYTES / (1024 * 1024));
 
 export default function SubmissionReadProfileHeaderSection() {
-  const { me, onboarding, participantProfile } = useDashboardData();
+  const { me, participantProfile } = useDashboardData();
   const [showAccountId, setShowAccountId] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [localPhotoUrl, setLocalPhotoUrl] = useState<string | null>(null);
@@ -37,8 +38,6 @@ export default function SubmissionReadProfileHeaderSection() {
   const displayName =
     participantProfile?.displayName?.trim() ||
     participantProfile?.fullName?.trim() ||
-    onboarding?.displayName?.trim() ||
-    onboarding?.fullName?.trim() ||
     "Participant";
   const profileImageUrl =
     localPhotoUrl ?? participantProfile?.profilePictureUrl?.trim() ?? null;
@@ -58,9 +57,14 @@ export default function SubmissionReadProfileHeaderSection() {
     return `${"•".repeat(Math.max(0, raw.length - 4))}${raw.slice(-4)}`;
   }, [accountId]);
 
-  const originParts = [onboarding?.originCity, onboarding?.originState].filter(Boolean).join(", ");
-  const origin = [originParts, onboarding?.originCountry].filter(Boolean).join("\n");
-  const hasOrigin = Boolean(origin.trim());
+  const originCountry = participantProfile?.originCountry?.trim() ?? "";
+  const origin = [
+    participantProfile?.originCity?.trim(),
+    Country.getCountryByCode(originCountry)?.name ?? originCountry,
+  ]
+    .filter(Boolean)
+    .join("\n");
+  const hasOrigin = Boolean(origin);
 
   async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];

@@ -5,11 +5,9 @@ import { useDashboardData } from "@/components/dashboard/DashboardDataContext";
 import { usePortalSubmissionProgress } from "@/hooks/usePortalSubmissionProgress";
 import { componentsTheme } from "@/lib/theme/components";
 import DashboardPageSkeleton from "@/components/dashboard/ui/DashboardPageSkeleton";
-import { useMemo, useEffect, useState, useRef } from "react";
-import {
-  appendProgramId,
-  readActiveProgramId,
-} from "@/lib/dashboard/activeProgram";
+import EmptyState from "@/components/ui/EmptyState";
+import { useMemo, useEffect, useState } from "react";
+import { appendProgramId } from "@/lib/dashboard/activeProgram";
 import { getEnvelopeData } from "@/lib/api/response";
 import { toPortalSubmissionDetail } from "@/lib/dashboard/submissionParser";
 import type { PortalSubmissionDetail, PortalSubmissionSection, PortalSubmissionEssay } from "@/types/portal-submission";
@@ -73,24 +71,22 @@ function getCurrentStepIndex({
 export default function DashboardProgressPage() {
   const { dashboardSummary } = useDashboardData();
   const activeApplication = dashboardSummary?.activeApplication ?? null;
-  const { currentStepIndex, error } = usePortalSubmissionProgress();
+  const { selectedProgramId, ready, currentStepIndex, error } = usePortalSubmissionProgress();
   const [submissionDetail, setSubmissionDetail] = useState<PortalSubmissionDetail | null>(null);
   const [detailLoading, setDetailLoading] = useState(true);
-  const loadedApplicationIdRef = useRef<string | null>(null);
 
   useEffect(() => {
-    const selectedProgramId = readActiveProgramId();
-    if (!selectedProgramId) return;
+    if (!ready) return;
 
     let cancelled = false;
-    if (loadedApplicationIdRef.current !== selectedProgramId) {
-      loadedApplicationIdRef.current = selectedProgramId;
-      setSubmissionDetail(null);
-      setDetailLoading(true);
-    }
 
     (async () => {
       try {
+        setSubmissionDetail(null);
+        setDetailLoading(true);
+
+        // On a first hard load no program is stored yet. The API then picks the
+        // current application, and this re-runs once ProgramSelector stores one.
         const res = await fetch(appendProgramId("/api/portal/submissions/detail", selectedProgramId), {
           method: "GET",
           headers: { "Content-Type": "application/json" },
@@ -114,7 +110,7 @@ export default function DashboardProgressPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [ready, selectedProgramId]);
 
   const progressSteps = useMemo(() => {
     if (!submissionDetail?.sections) return [];
@@ -157,6 +153,11 @@ export default function DashboardProgressPage() {
     <section className={overviewTheme.sectionWrapper}>
       {detailLoading ? (
         <DashboardPageSkeleton variant="overview-program-details" className="w-full" />
+      ) : !submissionDetail ? (
+        <EmptyState
+          title="No progress to show yet"
+          description={error ?? "Your submission progress will appear here once you have an application."}
+        />
       ) : (
         <>
           <div className={overviewTheme.progressDetailHeaderRow}>

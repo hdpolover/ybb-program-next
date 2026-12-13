@@ -96,3 +96,29 @@ describe('OverviewRegistrationSection - Fully Funded window closed', () => {
     expect(screen.queryByText(/Fully Funded registration has closed/i)).not.toBeInTheDocument();
   });
 });
+
+describe('OverviewRegistrationSection - link to the invoice blocking a switch', () => {
+  const blocked = (registrationFeePaid: boolean) =>
+    activeApplication({
+      canSwitchCategory: false,
+      switchCategoryMessage: 'A registration fee payment is processing or already paid.',
+      switchCategoryBlockingInvoiceId: 'inv-1',
+      submissionChecklist: { formComplete: false, registrationFeePaid, submitted: false },
+    });
+
+  it('does not call a paid registration fee pending', () => {
+    dashboardSummary = blocked(true);
+    render(<OverviewRegistrationSection />);
+    expect(screen.queryByText(/View pending payment/i)).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /View payment/i })).toHaveAttribute(
+      'href',
+      '/dashboard/payments/inv-1',
+    );
+  });
+
+  it('still says pending while the payment is processing', () => {
+    dashboardSummary = blocked(false);
+    render(<OverviewRegistrationSection />);
+    expect(screen.getByRole('link', { name: /View pending payment/i })).toBeInTheDocument();
+  });
+});

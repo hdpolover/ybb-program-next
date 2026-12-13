@@ -128,6 +128,8 @@ export function usePortalSubmissionProgress() {
   }, [submissionProgress?.sections]);
 
   return {
+    selectedProgramId,
+    ready,
     submissionProgress,
     currentStepIndex,
     loading,

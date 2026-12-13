@@ -68,6 +68,10 @@ export default function OverviewRegistrationSection() {
   const switchCategoryMessage = activeApplication?.switchCategoryMessage?.trim() || "";
   const switchCategoryBlockingInvoiceId =
     activeApplication?.switchCategoryBlockingInvoiceId?.trim() || "";
+  // The API sends the blocking invoice whether it is processing or already paid.
+  const blockingPaymentLabel = activeApplication?.submissionChecklist?.registrationFeePaid
+    ? "View payment"
+    : "View pending payment";
   const currentCategory = activeApplication?.category;
   const switchTarget = currentCategory === "self_funded" ? "fully_funded" : "self_funded";
   const switchTargetLabel = switchTarget === "fully_funded" ? "Fully Funded" : "Self Funded";
@@ -220,7 +224,7 @@ export default function OverviewRegistrationSection() {
                               href={`/dashboard/payments/${switchCategoryBlockingInvoiceId}`}
                               className="underline decoration-current/60 underline-offset-2 hover:decoration-current cursor-pointer"
                             >
-                              View pending payment &rarr;
+                              {blockingPaymentLabel} &rarr;
                             </Link>
                           </>
                         ) : null}
