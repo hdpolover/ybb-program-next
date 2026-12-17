@@ -56,7 +56,7 @@ export async function POST(request: Request) {
       password: body.password,
       fullName: body.fullName,
       consent: true,
-      ...(body.marketingOptIn === true ? { marketingOptIn: true } : {}),
+      ...(typeof body.marketingOptIn === 'boolean' ? { marketingOptIn: body.marketingOptIn } : {}),
       turnstileToken: typeof body.turnstileToken === 'string' ? body.turnstileToken : '',
     },
   });

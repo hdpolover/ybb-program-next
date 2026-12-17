@@ -7,7 +7,10 @@
  */
 export const MARKETING_OPT_IN_LABEL = 'Send me updates about upcoming YBB programs';
 
-/** Only an explicit tick is sent; omitted means "not subscribed" for old and new API alike. */
-export function marketingOptInField(checked: boolean): { marketingOptIn?: true } {
-  return checked ? { marketingOptIn: true } : {};
+export const MARKETING_ANSWER_REQUIRED_MESSAGE =
+  'Please choose Yes or No for updates about upcoming YBB programs';
+
+/** Sends the Yes / No as answered; omitted means "did not answer", so the portal asks later. */
+export function marketingOptInField(answer: boolean | null): { marketingOptIn?: boolean } {
+  return answer === null ? {} : { marketingOptIn: answer };
 }

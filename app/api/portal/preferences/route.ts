@@ -9,6 +9,7 @@ import { resolveBrandDomainFromRequest } from '@/lib/server/envContext';
 import { getServerApiBaseUrl } from '@/lib/server/apiBaseUrl';
 import { getCsrfGuardRejection } from '@/lib/server/bffSecurity';
 import { forwardedForHeader } from '@/lib/server/forwardedFor';
+import { isImpersonationToken } from '@/lib/auth/supportView';
 import { getEnvelopeData, getMessage, isRecord } from '@/lib/api/response';
 
 async function callPreferences(request: Request, method: 'GET' | 'POST', body?: unknown) {
@@ -50,7 +51,13 @@ async function callPreferences(request: Request, method: 'GET' | 'POST', body?: 
     // preference fields stay server-side.
     const data = getEnvelopeData(json);
     const marketingEmails = isRecord(data) && data.marketingEmails === true;
-    return NextResponse.json({ statusCode: 200, message: 'Success', data: { marketingEmails } });
+    // Left out in an admin's support session, so the dashboard prompt never asks the admin
+    // to answer for the participant.
+    const marketingAnswered =
+      isRecord(data) && typeof data.marketingAnswered === 'boolean' && !isImpersonationToken(accessToken)
+        ? { marketingAnswered: data.marketingAnswered }
+        : {};
+    return NextResponse.json({ statusCode: 200, message: 'Success', data: { marketingEmails, ...marketingAnswered } });
   } catch {
     return NextResponse.json({ statusCode: 500, message: 'Internal Server Error', data: null }, { status: 500 });
   }

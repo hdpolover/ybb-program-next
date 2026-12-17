@@ -10,6 +10,7 @@ import { Alert } from '@/components/ui';
 import EnglishTextInput from '@/components/ui/EnglishTextInput';
 import { PasswordRequirements } from '@/components/auth/PasswordRequirements';
 import { EmailTypoHint } from '@/components/auth/EmailTypoHint';
+import MarketingOptInQuestion from '@/components/auth/MarketingOptInQuestion';
 import TurnstileWidget from '@/components/security/TurnstileWidget';
 import { useEmailTypoHint } from '@/hooks/useEmailTypoHint';
 import { PASSWORD_RULES_MESSAGE, isPasswordValid } from '@/lib/auth/passwordRules';
@@ -18,7 +19,7 @@ import { useCheckoutSelection } from '@/hooks/useCheckoutSelection';
 import { clearCart, type CartLine } from '@/lib/checkout/cart';
 import { formatAmount } from '@/lib/checkout/checkoutConfig';
 import { clearPayIntent } from '@/lib/checkout/payIntent';
-import { MARKETING_OPT_IN_LABEL, marketingOptInField } from '@/lib/marketing/optIn';
+import { MARKETING_ANSWER_REQUIRED_MESSAGE, marketingOptInField } from '@/lib/marketing/optIn';
 import { getErrorMessage, getEnvelopeData, isRecord } from '@/lib/api/response';
 import { normalizeEmailInput } from '@/lib/utils';
 
@@ -38,7 +39,7 @@ export default function CheckoutPage() {
   const [resetKey, setResetKey] = useState(0);
   const [form, setForm] = useState({ email: '', fullName: '', password: '', confirmPassword: '' });
   const [consent, setConsent] = useState(false);
-  const [marketingOptIn, setMarketingOptIn] = useState(false);
+  const [marketingOptIn, setMarketingOptIn] = useState<boolean | null>(null);
   const [passwordTouched, setPasswordTouched] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -86,6 +87,7 @@ export default function CheckoutPage() {
     if (!isPasswordValid(form.password)) return setError(PASSWORD_RULES_MESSAGE);
     if (form.password !== form.confirmPassword) return setError('Password and confirm password do not match');
     if (!consent) return setError('You must agree to the Terms of Service, Privacy Policy and Refund Policy to continue');
+    if (marketingOptIn === null) return setError(MARKETING_ANSWER_REQUIRED_MESSAGE);
     if (needsTurnstile && !turnstileToken) return setError('Please complete the verification check');
 
     setSubmitting(true);
@@ -246,15 +248,7 @@ export default function CheckoutPage() {
             </span>
           </label>
 
-          <label className="flex items-start gap-2 text-sm text-slate-700">
-            <input
-              type="checkbox"
-              checked={marketingOptIn}
-              onChange={(e) => setMarketingOptIn(e.target.checked)}
-              className="mt-0.5 h-4 w-4 rounded border-slate-300 text-primary focus:ring-primary/40"
-            />
-            <span>{MARKETING_OPT_IN_LABEL} (optional)</span>
-          </label>
+          <MarketingOptInQuestion value={marketingOptIn} onChange={setMarketingOptIn} />
 
           {config.turnstileSiteKey ? (
             <TurnstileWidget key={resetKey} siteKey={config.turnstileSiteKey} onToken={setTurnstileToken} />

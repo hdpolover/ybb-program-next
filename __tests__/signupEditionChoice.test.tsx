@@ -8,7 +8,7 @@
 // the editions cannot be loaded.
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 const push = vi.fn();
@@ -91,6 +91,13 @@ function stubFetch(editions: unknown[] | null) {
   return calls;
 }
 
+const EDITION_QUESTION = 'Which edition are you registering for?';
+
+// Scoped to the edition group: the marketing-email question has radios too.
+async function findEditionRadios() {
+  return within(await screen.findByRole('group', { name: EDITION_QUESTION })).getAllByRole('radio');
+}
+
 async function fillAndSubmit() {
   const user = userEvent.setup();
   await user.type(screen.getByPlaceholderText('you@example.com'), 'someone@example.com');
@@ -100,6 +107,7 @@ async function fillAndSubmit() {
   // The terms checkbox is the only one in signup mode, and it carries no
   // accessible name of its own (pre-existing, not touched here).
   await user.click(screen.getAllByRole('checkbox')[0]);
+  await user.click(screen.getByRole('radio', { name: 'No' }));
   await user.click(screen.getByRole('button', { name: /create account/i }));
   return user;
 }
@@ -121,7 +129,7 @@ describe('signup edition choice', () => {
     const calls = stubFetch([SIXTH, SEVENTH]);
     render(<LoginPage />);
 
-    const radios = await screen.findAllByRole('radio');
+    const radios = await findEditionRadios();
     expect(radios).toHaveLength(2);
     expect(screen.getByText('Middle East Youth Summit 6th')).toBeInTheDocument();
     expect(screen.getByText('Middle East Youth Summit 7th')).toBeInTheDocument();
@@ -168,7 +176,7 @@ describe('signup edition choice', () => {
     const calls = stubFetch([SIXTH, SEVENTH]);
     render(<LoginPage />);
 
-    const radios = await screen.findAllByRole('radio');
+    const radios = await findEditionRadios();
     await waitFor(() => expect(radios[1]).toBeChecked());
     expect(radios[0]).not.toBeChecked();
 
@@ -184,7 +192,7 @@ describe('signup edition choice', () => {
     expect(
       await screen.findByText(/You are registering for/),
     ).toHaveTextContent('You are registering for Middle East Youth Summit 6th.');
-    expect(screen.queryAllByRole('radio')).toHaveLength(0);
+    expect(screen.queryByRole('group', { name: EDITION_QUESTION })).toBeNull();
 
     await fillAndSubmit();
     await waitFor(() => expect(registerBody(calls)).not.toBeNull());
@@ -201,7 +209,7 @@ describe('signup edition choice', () => {
     const body = registerBody(calls) as Record<string, unknown>;
     expect(body).toMatchObject({ email: 'someone@example.com' });
     expect(body.programSlug).toBeUndefined();
-    expect(screen.queryAllByRole('radio')).toHaveLength(0);
+    expect(screen.queryByRole('group', { name: EDITION_QUESTION })).toBeNull();
     expect(screen.queryByText(/You are registering for/)).not.toBeInTheDocument();
   });
 });
