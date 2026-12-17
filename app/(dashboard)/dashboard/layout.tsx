@@ -17,6 +17,7 @@ import {
 import NotificationsPopover from '@/components/dashboard/layout/NotificationsPopover';
 import UserMenuPopover from '@/components/dashboard/layout/UserMenuPopover';
 import JoinEditionNotice from '@/components/dashboard/layout/JoinEditionNotice';
+import MarketingPrompt from '@/components/dashboard/layout/MarketingPrompt';
 import { getEnvelopeData, isRecord } from '@/lib/api/response';
 import { toAmbassadorData } from '@/lib/dashboard/ambassador';
 import { shouldRedirectToOnboarding } from '@/lib/dashboard/shouldRedirectToOnboarding';
@@ -239,9 +240,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      if (!cancelled) {
-        setIsDashboardSummaryLoading(true);
-      }
+      setIsDashboardSummaryLoading(true);
 
       try {
         const res = await fetch(ME_URL, {
@@ -254,9 +253,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         if (cancelled) return;
 
         if (res.status === 401) {
-          if (!cancelled) {
-            setIsDashboardSummaryLoading(false);
-          }
+          setIsDashboardSummaryLoading(false);
           // The login flow does not carry the URL back, so keep a ?programId= link.
           stashLinkedProgramId(window.location.search);
           router.push('/login');
@@ -557,6 +554,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <div className={isAmbassadorContentRoute ? "w-full space-y-4" : "mx-auto max-w-6xl space-y-4"}>
               {!isAmbassador && me?.joinableProgram && (
                 <JoinEditionNotice program={me.joinableProgram} onJoined={handleJoined} />
+              )}
+              {hasParticipantRecord && !isAmbassadorDataLoading && !isAmbassador && !pathname?.startsWith('/dashboard/settings') && (
+                <MarketingPrompt />
               )}
 
               {/* Header halaman (disembunyiin kalau lagi di halaman payments atau saat sedang mencari) */}

@@ -17,7 +17,7 @@ type RegisterBody = {
    *  server-reported conversions can still be attributed. Passed straight
    *  through; the API validates and stores it. */
   adAttribution?: Record<string, string>;
-  /** Explicit, unticked-by-default opt-in to marketing emails. */
+  /** Yes / No answer to the marketing-email question; omitted when it was not answered. */
   marketingOptIn?: boolean;
 };
 
@@ -173,7 +173,7 @@ export async function POST(request: Request) {
         ...(resolvedReferralCode ? { referralCode: resolvedReferralCode } : {}),
         ...(body.applicationCategory ? { applicationCategory: body.applicationCategory } : {}),
         ...(body.adAttribution ? { adAttribution: body.adAttribution } : {}),
-        ...(body.marketingOptIn === true ? { marketingOptIn: true } : {}),
+        ...(typeof body.marketingOptIn === 'boolean' ? { marketingOptIn: body.marketingOptIn } : {}),
       }),
     });
 

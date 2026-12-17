@@ -15,7 +15,7 @@ type FirebaseLoginBody = {
   applicationCategory?: string;
   /** Ad click ids (_fbp/_fbc/_ttp/ttclid) captured in the browser at signup. */
   adAttribution?: Record<string, string>;
-  /** Explicit, unticked-by-default opt-in to marketing emails (new accounts only, enforced by the API). */
+  /** Yes / No answer to the marketing-email question; omitted when it was not answered (new accounts only, enforced by the API). */
   marketingOptIn?: boolean;
 };
 
@@ -112,7 +112,7 @@ export async function POST(request: Request) {
         // to ensureProgramApplication's default category.
         ...(body.applicationCategory ? { applicationCategory: body.applicationCategory } : {}),
         ...(body.adAttribution ? { adAttribution: body.adAttribution } : {}),
-        ...(body.marketingOptIn === true ? { marketingOptIn: true } : {}),
+        ...(typeof body.marketingOptIn === 'boolean' ? { marketingOptIn: body.marketingOptIn } : {}),
       }),
     });
 

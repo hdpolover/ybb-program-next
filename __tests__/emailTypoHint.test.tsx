@@ -66,6 +66,7 @@ async function fillSignup(user: ReturnType<typeof userEvent.setup>, email: strin
   await user.type(passwords[0], 'Password1!');
   await user.type(passwords[1], 'Password1!');
   await user.click(screen.getAllByRole('checkbox')[0]);
+  await user.click(screen.getByRole('radio', { name: 'No' }));
 }
 
 describe('signup email typo hint', () => {

@@ -29,7 +29,8 @@ import { resolveSignupEditionSlug } from '@/lib/registration/edition';
 import LegalDocumentContent from '@/components/legal/LegalDocumentContent';
 import { buildCategoryFallbackNotice, resolveSignupCategory } from '@/lib/registration/categoryPhase';
 import { PAY_INTENT_LANDING_PATH, parsePayIntent, savePayIntent } from '@/lib/checkout/payIntent';
-import { MARKETING_OPT_IN_LABEL, marketingOptInField } from '@/lib/marketing/optIn';
+import { MARKETING_ANSWER_REQUIRED_MESSAGE, marketingOptInField } from '@/lib/marketing/optIn';
+import MarketingOptInQuestion from '@/components/auth/MarketingOptInQuestion';
 
 // Fallback images if API fails
 const FALLBACK_IMAGES = [
@@ -49,6 +50,7 @@ const KNOWN_FRIENDLY_REGISTER_MESSAGES = new Set([
   DUPLICATE_EMAIL_MESSAGE,
   PASSWORD_MISMATCH_MESSAGE,
   AGREE_REQUIRED_MESSAGE,
+  MARKETING_ANSWER_REQUIRED_MESSAGE,
   PASSWORD_RULES_MESSAGE,
 ]);
 
@@ -80,7 +82,7 @@ export default function LoginPage() {
   const [signupPasswordTouched, setSignupPasswordTouched] = useState(false);
   const [keepSignedIn, setKeepSignedIn] = useState(false);
   const [agree, setAgree] = useState(false);
-  const [marketingOptIn, setMarketingOptIn] = useState(false);
+  const [marketingOptIn, setMarketingOptIn] = useState<boolean | null>(null);
   const [imageIndex, setImageIndex] = useState(0);
   const [loginImages, setLoginImages] = useState<string[]>(FALLBACK_IMAGES);
     const [oauthLoading, setOauthLoading] = useState<string>('');
@@ -331,6 +333,9 @@ export default function LoginPage() {
       if (!agree) {
         throw new Error(AGREE_REQUIRED_MESSAGE);
       }
+      if (marketingOptIn === null) {
+        throw new Error(MARKETING_ANSWER_REQUIRED_MESSAGE);
+      }
 
       const res = await fetch('/api/auth/register', {
         method: 'POST',
@@ -479,7 +484,8 @@ export default function LoginPage() {
           // exist in a context we control — every later conversion for this
           // person may be reported by the API with no browser involved.
           ...(mode === 'signup' ? { adAttribution: readAdAttribution() } : {}),
-          // Only the signup card shows the checkbox; the API applies it to brand-new accounts only.
+          // Only the signup card asks, and Google signup is not blocked without an answer: the
+          // dashboard prompt asks later. The API applies it to brand-new accounts only.
           ...(mode === 'signup' ? marketingOptInField(marketingOptIn) : {}),
         }),
       });
@@ -1054,15 +1060,7 @@ export default function LoginPage() {
                         </button>
                       </span>
                     </div>
-                    <div className={componentsTheme.login.termsLabel}>
-                      <input
-                        type="checkbox"
-                        className={componentsTheme.login.checkbox}
-                        checked={marketingOptIn}
-                        onChange={e => setMarketingOptIn(e.target.checked)}
-                      />
-                      <span>{MARKETING_OPT_IN_LABEL} (optional)</span>
-                    </div>
+                    <MarketingOptInQuestion value={marketingOptIn} onChange={setMarketingOptIn} />
                     {registerError ? <Alert variant="error">{registerError}</Alert> : null}
                     <div className="pt-2">
                       <button type="submit" className={componentsTheme.login.primaryButton} disabled={registerLoading}>
