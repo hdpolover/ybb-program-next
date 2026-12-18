@@ -1,7 +1,10 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ImagePlus, Loader2, Paperclip, RefreshCw, Search, Trash2, X } from 'lucide-react';
+import { ImagePlus, Loader2, Paperclip, Trash2, X } from 'lucide-react';
+import { componentsTheme } from '@/lib/theme/components';
+import TicketListCard from '@/components/dashboard/support/TicketListCard';
+import { toTitleCaseFromToken } from '@/components/dashboard/support/ticketDisplay';
 import { useSettings } from '@/components/providers/SettingsProvider';
 import { useDashboardData } from '@/components/dashboard/DashboardDataContext';
 import { readActiveProgramId, resolveActiveProgramId } from '@/lib/dashboard/activeProgram';
@@ -136,15 +139,6 @@ function getAttachmentAccessUrl(attachment: SupportTicketAttachment): string {
   return isUuid(attachment.fileId)
     ? `/api/support/attachments/${encodeURIComponent(attachment.fileId)}`
     : attachment.fileUrl;
-}
-
-function toTitleCaseFromToken(value: string): string {
-  return value
-    .replace(/[_-]+/g, ' ')
-    .trim()
-    .split(/\s+/)
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
-    .join(' ');
 }
 
 function getStatusChipClass(status: TicketStatus): string {
@@ -710,7 +704,7 @@ export default function SupportTicketsPage() {
         <button
           type="button"
           onClick={() => setIsCreateDrawerOpen(true)}
-          className="rounded-md bg-blue-500 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-600"
+          className={componentsTheme.dashboardList.primaryButton}
         >
           Create Ticket
         </button>
@@ -718,121 +712,18 @@ export default function SupportTicketsPage() {
 
       {error ? <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
 
-      <section className="grid gap-5 lg:grid-cols-[520px_minmax(0,1fr)]">
-        <div className="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm">
-          <div className="mb-3 flex items-center justify-between gap-2">
-            <div>
-              <h2 className="text-sm font-semibold text-zinc-900">My Tickets</h2>
-              <p className="text-[11px] text-zinc-500">
-                {filteredTickets.length} of {tickets.length} ticket(s)
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => void loadTickets()}
-              className="inline-flex items-center gap-1 rounded-md border border-zinc-200 px-2 py-1 text-[11px] text-zinc-600 hover:bg-zinc-50"
-            >
-              <RefreshCw className="h-3.5 w-3.5" />
-              Refresh
-            </button>
-          </div>
-
-          <div className="relative mb-3">
-            <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-zinc-400" />
-            <input
-              type="text"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search by ticket number, subject, category, or status"
-              className="w-full rounded-md border border-zinc-200 py-2 pl-8 pr-3 text-xs outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-            />
-          </div>
-
-          <div className="max-h-[720px] overflow-auto rounded-lg border border-zinc-200">
-            <table className="min-w-full divide-y divide-zinc-200 text-xs">
-              <thead className="bg-zinc-50 text-left text-[11px] font-semibold uppercase tracking-wide text-zinc-600">
-                <tr>
-                  <th className="px-3 py-2">Ticket</th>
-                  <th className="px-3 py-2">Subject</th>
-                  <th className="px-3 py-2">Status</th>
-                  <th className="px-3 py-2">Priority</th>
-                  <th className="px-3 py-2">Updated</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-zinc-100 bg-white">
-                {loadingList ? (
-                  <tr>
-                    <td colSpan={5} className="px-3 py-6 text-center text-zinc-500">
-                      Loading tickets...
-                    </td>
-                  </tr>
-                ) : filteredTickets.length === 0 ? (
-                  <tr>
-                    <td colSpan={5} className="px-3 py-6 text-center text-zinc-500">
-                      No tickets found.
-                    </td>
-                  </tr>
-                ) : (
-                  filteredTickets.map((ticket) => {
-                    const hasUnread =
-                      (ticket.unreadCount !== undefined && ticket.unreadCount > 0) ||
-                      ticket.hasUnreadAdminReply === true;
-                    return (
-                    <tr
-                      key={ticket.id}
-                      role="button"
-                      tabIndex={0}
-                      onClick={() => handleSelectTicket(ticket.id)}
-                      onKeyDown={(event) => {
-                        if (event.key === 'Enter' || event.key === ' ') {
-                          event.preventDefault();
-                          handleSelectTicket(ticket.id);
-                        }
-                      }}
-                      className={`cursor-pointer ${
-                        selectedId === ticket.id ? 'bg-blue-50' : 'hover:bg-zinc-50'
-                      }`}
-                    >
-                      <td className="px-3 py-2 align-top">
-                        <p className="font-semibold text-zinc-800">{ticket.ticketNumber}</p>
-                        <p className="text-[11px] text-zinc-500">{toTitleCaseFromToken(ticket.category)}</p>
-                      </td>
-                      <td className="px-3 py-2 align-top">
-                        <div className="flex items-center gap-1.5">
-                          {hasUnread ? (
-                            <span
-                              className="inline-block h-2 w-2 flex-shrink-0 rounded-full bg-blue-500"
-                              title="New reply from support team"
-                              aria-label="Unread admin reply"
-                            />
-                          ) : null}
-                          <p className={`line-clamp-2 font-medium ${hasUnread ? 'font-semibold text-zinc-900' : 'text-zinc-800'}`}>
-                            {ticket.subject}
-                          </p>
-                        </div>
-                        <p className="line-clamp-1 text-[11px] text-zinc-500">
-                          {ticket.subCategory ? toTitleCaseFromToken(ticket.subCategory) : '-'}
-                        </p>
-                      </td>
-                      <td className="px-3 py-2 align-top">
-                        <span className={`inline-flex items-center rounded border px-1.5 py-0.5 text-[10px] font-semibold ${getStatusChipClass(ticket.status)}`}>
-                          {toTitleCaseFromToken(ticket.status)}
-                        </span>
-                      </td>
-                      <td className="px-3 py-2 align-top">
-                        <span className={`inline-flex items-center rounded border px-1.5 py-0.5 text-[10px] font-semibold ${getPriorityChipClass(ticket.priority)}`}>
-                          {toTitleCaseFromToken(ticket.priority)}
-                        </span>
-                      </td>
-                      <td className="px-3 py-2 align-top text-zinc-600" suppressHydrationWarning>{formatDateTime(ticket.updatedAt, hydrated)}</td>
-                    </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
+      <section className="grid gap-5 xl:grid-cols-[520px_minmax(0,1fr)]">
+        <TicketListCard
+          tickets={filteredTickets}
+          totalCount={tickets.length}
+          loading={loadingList}
+          search={search}
+          onSearchChange={setSearch}
+          onRefresh={() => void loadTickets()}
+          onCreate={() => setIsCreateDrawerOpen(true)}
+          selectedId={selectedId}
+          onSelect={handleSelectTicket}
+        />
 
         <div className="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm">
           {!selectedId ? <p className="text-sm text-zinc-500">Select a ticket to view details.</p> : null}
