@@ -246,7 +246,7 @@ export const dashboardTheme = {
     paymentRowMeta: 'mt-1 break-words text-xs text-slate-500',
     paymentRowMoney: 'min-w-0 flex-[0_1_10rem] space-y-1',
     paymentRowAmount: 'break-words text-sm font-bold text-slate-900',
-    paymentRowActions: 'ml-auto flex max-w-full flex-wrap items-center justify-end gap-2',
+    paymentRowActions: 'ml-auto flex max-w-full flex-[0_1_17.5rem] flex-wrap items-center justify-end gap-2',
     statusBadgeBase:
       'inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1',
     statusBadgePaid: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
