@@ -19,11 +19,12 @@ import {
 import {
   describePaymentRow,
   splitAmount,
-  toTileDate,
   type PaymentTone,
 } from '@/components/dashboard/payments/paymentRowDisplay';
+import StatusTile, { TONE_BADGE, type Tone } from '@/components/dashboard/ui/StatusTile';
 
 const paymentsTheme = componentsTheme.dashboardPayments;
+const listTheme = componentsTheme.dashboardList;
 
 export type PaymentRowTarget = 'make-payment' | 'detail' | 'print';
 
@@ -49,40 +50,12 @@ interface PaymentRowProps {
   onAction: (target: PaymentRowTarget) => void;
 }
 
-// Same colour families as the summary cards above the list. Band text pairs
-// are picked for AA contrast, which is why amber is dark-on-bright.
-const TONE: Record<
-  PaymentTone,
-  { icon: LucideIcon; tile: string; band: string; badge: string; countdown: string }
-> = {
-  paid: {
-    icon: CheckCircle2,
-    tile: 'bg-emerald-50 text-emerald-900 ring-emerald-200',
-    band: 'bg-emerald-700 text-white',
-    badge: paymentsTheme.statusBadgePaid,
-    countdown: 'text-emerald-800',
-  },
-  pending: {
-    icon: Clock4,
-    tile: 'bg-amber-50 text-amber-950 ring-amber-200',
-    band: 'bg-amber-400 text-amber-950',
-    badge: 'bg-amber-50 text-amber-800 ring-amber-200',
-    countdown: 'text-amber-800',
-  },
-  overdue: {
-    icon: AlertTriangle,
-    tile: 'bg-rose-50 text-rose-900 ring-rose-200',
-    band: 'bg-rose-600 text-white',
-    badge: paymentsTheme.statusBadgeUnpaid,
-    countdown: 'text-rose-700',
-  },
-  closed: {
-    icon: Lock,
-    tile: 'bg-slate-50 text-slate-700 ring-slate-200',
-    band: 'bg-slate-600 text-white',
-    badge: 'bg-slate-100 text-slate-700 ring-slate-200',
-    countdown: 'text-slate-700',
-  },
+// Same colour families as the summary cards above the list.
+const TONE: Record<PaymentTone, { icon: LucideIcon; tile: Tone; countdown: string }> = {
+  paid: { icon: CheckCircle2, tile: 'emerald', countdown: 'text-emerald-800' },
+  pending: { icon: Clock4, tile: 'amber', countdown: 'text-amber-800' },
+  overdue: { icon: AlertTriangle, tile: 'rose', countdown: 'text-rose-700' },
+  closed: { icon: Lock, tile: 'slate', countdown: 'text-slate-700' },
 };
 
 export default function PaymentRow({
@@ -111,42 +84,21 @@ export default function PaymentRow({
   const display = describePaymentRow(payment);
   const tone = TONE[display.tone];
   const ToneIcon = payment.status === 'processing' ? Hourglass : tone.icon;
-  const tileDate = display.date ? toTileDate(display.date) : null;
   const amount = splitAmount(payment.amount);
 
   return (
-    <li className={paymentsTheme.paymentRow}>
+    <li className={listTheme.row}>
       {/* The date as a calendar leaf: its colour is the status, its band says
           which date it is, so neither has to be spelled out in a sentence. */}
-      <div
-        className={`flex w-16 shrink-0 flex-col self-start overflow-hidden rounded-xl text-center ring-1 ${tone.tile}`}
-      >
-        <p className={`px-1 py-1 text-[10px] font-bold uppercase leading-none tracking-wide ${tone.band}`}>
-          {display.dateCaption}
-        </p>
-        <div className="flex min-h-[2.75rem] flex-col items-center justify-center px-1 py-1.5">
-          {tileDate ? (
-            <time dateTime={display.date?.toISOString()} title={tileDate.full}>
-              <span className="block text-2xl font-extrabold leading-none tabular-nums">
-                {tileDate.day}
-              </span>
-              <span className="mt-1 block text-[10px] font-semibold leading-none">
-                {tileDate.monthYear}
-              </span>
-            </time>
-          ) : (
-            <ToneIcon className="h-6 w-6" aria-hidden="true" />
-          )}
-        </div>
-      </div>
+      <StatusTile tone={tone.tile} caption={display.dateCaption} icon={ToneIcon} date={display.date} />
 
-      <div className={paymentsTheme.paymentRowIdentity}>
-        {typePrefix ? <p className={paymentsTheme.paymentRowType}>{typePrefix}</p> : null}
-        <p className={paymentsTheme.paymentRowLabel}>{payment.label}</p>
+      <div className={listTheme.rowIdentity}>
+        {typePrefix ? <p className={listTheme.rowEyebrow}>{typePrefix}</p> : null}
+        <p className={listTheme.rowLabel}>{payment.label}</p>
         {/* A paid row is settled: the green tile already says so, nothing to add. */}
         {display.tone !== 'paid' ? (
           <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className={`${paymentsTheme.statusBadgeBase} ${tone.badge}`}>
+            <span className={`${listTheme.badgeBase} ${TONE_BADGE[tone.tile]}`}>
               <ToneIcon className="h-3 w-3" aria-hidden="true" />
               {display.statusLabel}
             </span>
@@ -171,11 +123,11 @@ export default function PaymentRow({
             so a narrow row gets Pay now across the line and the pair sharing
             the next one, never a lone button. Nothing grows until it wraps:
             the container is only as wide as its content while that fits. */}
-        <div className={paymentsTheme.paymentRowActions}>
+        <div className={listTheme.rowActions}>
           {rowAction === 'pay' ? (
             <button
               type="button"
-              className={`grow ${paymentsTheme.primaryActionButton}`}
+              className={`grow ${listTheme.primaryButton}`}
               disabled={isLoading}
               onClick={() => onAction('make-payment')}
             >
@@ -188,7 +140,7 @@ export default function PaymentRow({
               {canViewDetail ? (
                 <button
                   type="button"
-                  className={`grow ${paymentsTheme.secondaryActionButton}`}
+                  className={`grow ${listTheme.secondaryButton}`}
                   disabled={isLoading}
                   onClick={() => onAction('detail')}
                 >
@@ -199,7 +151,7 @@ export default function PaymentRow({
               {canPrintInvoice ? (
                 <button
                   type="button"
-                  className={`grow ${paymentsTheme.secondaryActionButton}`}
+                  className={`grow ${listTheme.secondaryButton}`}
                   disabled={isLoading}
                   onClick={() => onAction('print')}
                 >
@@ -221,7 +173,7 @@ export default function PaymentRow({
             {REGISTRATION_WINDOW_CLOSED_ROW_MESSAGE}
           </p>
           {canSwitchCategory ? (
-            <button type="button" className={paymentsTheme.secondaryActionButton} onClick={onSwitch}>
+            <button type="button" className={listTheme.secondaryButton} onClick={onSwitch}>
               <ArrowLeftRight className="h-4 w-4" aria-hidden="true" />
               Switch to {switchTargetLabel}
             </button>
