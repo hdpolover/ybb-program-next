@@ -16,6 +16,7 @@ import {
   raisedPriorityTone,
   toTicketDate,
 } from '@/components/dashboard/support/ticketDisplay';
+import { isPaneInView } from '@/components/dashboard/support/useRevealPane';
 
 describe('describeMyDocument', () => {
   it('follows the signed-copy review for an agreement letter', () => {
@@ -53,14 +54,41 @@ describe('certificateTone', () => {
   });
 });
 
+describe('isPaneInView', () => {
+  const VIEWPORT = 800;
+
+  it('is false for a pane below or barely inside the fold', () => {
+    expect(isPaneInView({ top: 1400, bottom: 2000 }, VIEWPORT)).toBe(false);
+    expect(isPaneInView({ top: 760, bottom: 1400 }, VIEWPORT)).toBe(false);
+    expect(isPaneInView({ top: -900, bottom: -100 }, VIEWPORT)).toBe(false);
+  });
+
+  it('is true once a useful part of it shows, wherever its top is', () => {
+    expect(isPaneInView({ top: 60, bottom: 900 }, VIEWPORT)).toBe(true);
+    expect(isPaneInView({ top: -300, bottom: 500 }, VIEWPORT)).toBe(true);
+    // A pane shorter than the threshold counts when all of it shows.
+    expect(isPaneInView({ top: 700, bottom: 760 }, VIEWPORT)).toBe(true);
+  });
+});
+
 describe('ticket display', () => {
   it('maps every known status and survives an unknown one', () => {
-    expect(describeTicketStatus('open')).toEqual({ tone: 'amber', caption: 'Open' });
+    expect(describeTicketStatus('open')).toMatchObject({ tone: 'amber', caption: 'Open' });
     expect(describeTicketStatus('in_progress').caption).toBe('Active');
     expect(describeTicketStatus('waiting_response').tone).toBe('amber');
-    expect(describeTicketStatus('resolved')).toEqual({ tone: 'emerald', caption: 'Solved' });
+    expect(describeTicketStatus('resolved')).toMatchObject({ tone: 'emerald', caption: 'Solved' });
     expect(describeTicketStatus('closed').tone).toBe('slate');
-    expect(describeTicketStatus('escalated')).toEqual({ tone: 'slate', caption: 'Ticket' });
+    expect(describeTicketStatus('escalated')).toMatchObject({ tone: 'slate', caption: 'Ticket' });
+  });
+
+  it('adds a status badge only where the tile word shortens the status', () => {
+    expect(describeTicketStatus('open').badge).toBeNull();
+    expect(describeTicketStatus('resolved').badge).toBeNull();
+    expect(describeTicketStatus('closed').badge).toBeNull();
+    expect(describeTicketStatus('in_progress').badge).toBe('In Progress');
+    expect(describeTicketStatus('waiting_response').badge).toBe('Waiting Response');
+    // An unknown status has only the generic "Ticket" tile, so the badge carries it.
+    expect(describeTicketStatus('on_hold').badge).toBe('On Hold');
   });
 
   it('treats either backend signal as an unread reply', () => {

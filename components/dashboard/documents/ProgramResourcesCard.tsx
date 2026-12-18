@@ -54,12 +54,12 @@ export default function ProgramResourcesCard({ resources, hydrated }: ProgramRes
                     download
                   >
                     <Download className="h-4 w-4" aria-hidden="true" />
-                    Download
+                    Download<span className="sr-only"> {item.title}</span>
                   </a>
                 ) : null}
                 <Link href={getProgramResourceDetailHref(item.id)} className={listTheme.secondaryButton}>
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                  View details
+                  View details<span className="sr-only"> for {item.title}</span>
                 </Link>
               </>
             }

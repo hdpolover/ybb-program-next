@@ -13,6 +13,8 @@ import {
 
 const listTheme = componentsTheme.dashboardList;
 
+const LONG_DATE = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+
 interface TicketRowProps {
   ticket: TicketListItem;
   isSelected: boolean;
@@ -26,6 +28,7 @@ interface TicketRowProps {
  */
 export default function TicketRow({ ticket, isSelected, onSelect }: TicketRowProps) {
   const status = describeTicketStatus(ticket.status);
+  const updatedAt = toTicketDate(ticket.updatedAt);
   const isUnread = hasUnreadReply(ticket);
   const priorityTone = raisedPriorityTone(ticket.priority);
   const category = ticket.subCategory
@@ -37,28 +40,33 @@ export default function TicketRow({ ticket, isSelected, onSelect }: TicketRowPro
       <button
         type="button"
         onClick={onSelect}
-        aria-pressed={isSelected}
-        className={`flex w-full flex-wrap items-center gap-x-4 gap-y-3 rounded-xl px-2 py-3 text-left transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 ${
+        aria-current={isSelected ? 'true' : undefined}
+        className={`flex w-full flex-wrap items-center gap-x-4 gap-y-3 rounded-xl px-2 py-3 text-left transition focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-slate-900 ${
           isSelected
             ? 'bg-[color-mix(in_srgb,var(--color-primary)_8%,white)] ring-1 ring-inset ring-[color-mix(in_srgb,var(--color-primary)_35%,white)]'
             : 'hover:bg-slate-50'
         }`}
       >
-        <StatusTile
-          tone={status.tone}
-          caption={status.caption}
-          icon={MessageSquare}
-          date={toTicketDate(ticket.updatedAt)}
-        />
+        {/* The tile is for the eye. Assistive tech gets the same two facts once,
+            in words, from the line below, so the status is not read twice. */}
+        <span aria-hidden="true" className="shrink-0 self-start">
+          <StatusTile tone={status.tone} caption={status.caption} icon={MessageSquare} date={updatedAt} />
+        </span>
 
         <span className={`block ${listTheme.rowIdentity}`}>
           <span className={`block ${listTheme.rowEyebrow}`}>{ticket.ticketNumber}</span>
           <span className={`block ${listTheme.rowLabel}`}>{ticket.subject}</span>
           <span className="mt-0.5 block break-words text-xs text-slate-600">{category}</span>
+          <span className="sr-only">
+            {toTitleCaseFromToken(ticket.status)}
+            {updatedAt ? `, updated ${LONG_DATE.format(updatedAt)}` : ''}
+          </span>
           <span className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className={`${listTheme.badgeBase} ${TONE_BADGE[status.tone]}`}>
-              {toTitleCaseFromToken(ticket.status)}
-            </span>
+            {status.badge ? (
+              <span aria-hidden="true" className={`${listTheme.badgeBase} ${TONE_BADGE[status.tone]}`}>
+                {status.badge}
+              </span>
+            ) : null}
             {priorityTone ? (
               <span className={`${listTheme.badgeBase} ${TONE_BADGE[priorityTone]}`}>
                 {toTitleCaseFromToken(ticket.priority)} priority

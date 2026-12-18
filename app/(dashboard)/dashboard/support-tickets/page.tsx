@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ImagePlus, Loader2, Paperclip, Trash2, X } from 'lucide-react';
 import { componentsTheme } from '@/lib/theme/components';
 import TicketListCard from '@/components/dashboard/support/TicketListCard';
+import { useRevealPane } from '@/components/dashboard/support/useRevealPane';
 import { toTitleCaseFromToken } from '@/components/dashboard/support/ticketDisplay';
 import { useSettings } from '@/components/providers/SettingsProvider';
 import { useDashboardData } from '@/components/dashboard/DashboardDataContext';
@@ -430,6 +431,7 @@ export default function SupportTicketsPage() {
   const [uploadingReplyAttachment, setUploadingReplyAttachment] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const latestRequestedIdRef = useRef<string | null>(null);
+  const { paneRef: detailPaneRef, reveal: revealDetailPane } = useRevealPane<HTMLDivElement>(selectedTicket?.id ?? null);
   const [search, setSearch] = useState('');
 
   const [category, setCategory] = useState(CATEGORY_OPTIONS[0].value);
@@ -686,6 +688,8 @@ export default function SupportTicketsPage() {
   }
 
   function handleSelectTicket(ticketId: string) {
+    // Stacked, the detail sits below the whole list: without this a tap changes nothing on screen.
+    revealDetailPane();
     if (selectedId === ticketId) {
       if (!selectedTicket && !loadingDetail) {
         void loadTicketDetail(ticketId);
@@ -720,12 +724,17 @@ export default function SupportTicketsPage() {
           search={search}
           onSearchChange={setSearch}
           onRefresh={() => void loadTickets()}
-          onCreate={() => setIsCreateDrawerOpen(true)}
           selectedId={selectedId}
           onSelect={handleSelectTicket}
         />
 
-        <div className="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm">
+        <div
+          ref={detailPaneRef}
+          tabIndex={-1}
+          role="region"
+          aria-label="Ticket details"
+          className="scroll-mt-24 rounded-xl border border-zinc-200 bg-white p-5 shadow-sm"
+        >
           {!selectedId ? <p className="text-sm text-zinc-500">Select a ticket to view details.</p> : null}
           {selectedId && loadingDetail ? <p className="text-sm text-zinc-500">Loading ticket detail...</p> : null}
           {selectedId && !loadingDetail && !selectedTicket ? (

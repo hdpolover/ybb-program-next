@@ -14,17 +14,25 @@ export interface TicketListItem {
   hasUnreadAdminReply?: boolean;
 }
 
-const STATUS: Record<string, { tone: Tone; caption: string }> = {
-  open: { tone: 'amber', caption: 'Open' },
-  in_progress: { tone: 'amber', caption: 'Active' },
-  waiting_response: { tone: 'amber', caption: 'Waiting' },
-  resolved: { tone: 'emerald', caption: 'Solved' },
-  closed: { tone: 'slate', caption: 'Closed' },
+export interface TicketStatusDisplay {
+  tone: Tone;
+  /** The word on the tile. */
+  caption: string;
+  /** The full status, only where the tile word shortens it; null when the tile already says it. */
+  badge: string | null;
+}
+
+const STATUS: Record<string, TicketStatusDisplay> = {
+  open: { tone: 'amber', caption: 'Open', badge: null },
+  in_progress: { tone: 'amber', caption: 'Active', badge: 'In Progress' },
+  waiting_response: { tone: 'amber', caption: 'Waiting', badge: 'Waiting Response' },
+  resolved: { tone: 'emerald', caption: 'Solved', badge: null },
+  closed: { tone: 'slate', caption: 'Closed', badge: null },
 };
 
-/** Tile colour and band word for a ticket; a status the API adds later stays neutral. */
-export function describeTicketStatus(status: string): { tone: Tone; caption: string } {
-  return STATUS[status] ?? { tone: 'slate', caption: 'Ticket' };
+/** Tile colour, band word and badge for a ticket; a status the API adds later stays neutral. */
+export function describeTicketStatus(status: string): TicketStatusDisplay {
+  return STATUS[status] ?? { tone: 'slate', caption: 'Ticket', badge: toTitleCaseFromToken(status) };
 }
 
 /** Either backend signal counts: an unread counter or the explicit flag. */

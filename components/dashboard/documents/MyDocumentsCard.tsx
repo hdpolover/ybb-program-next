@@ -86,7 +86,7 @@ export default function MyDocumentsCard({
                     download
                   >
                     <Download className="h-4 w-4" aria-hidden="true" />
-                    Download letter
+                    Download letter<span className="sr-only">: {item.title}</span>
                   </a>
                 ) : isLetter && item.downloadable === true ? (
                   <FileDownloadButton
@@ -95,7 +95,7 @@ export default function MyDocumentsCard({
                     className={listTheme.primaryButton}
                   >
                     <Download className="h-4 w-4" aria-hidden="true" />
-                    Download letter
+                    Download letter<span className="sr-only">: {item.title}</span>
                   </FileDownloadButton>
                 ) : undefined
               }

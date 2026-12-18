@@ -17,7 +17,6 @@ interface TicketListCardProps {
   search: string;
   onSearchChange: (value: string) => void;
   onRefresh: () => void;
-  onCreate: () => void;
   selectedId: string | null;
   onSelect: (id: string) => void;
 }
@@ -29,7 +28,6 @@ export default function TicketListCard({
   search,
   onSearchChange,
   onRefresh,
-  onCreate,
   selectedId,
   onSelect,
 }: TicketListCardProps) {
@@ -45,7 +43,7 @@ export default function TicketListCard({
           onClick={onRefresh}
           className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-current px-3.5 text-xs font-semibold transition hover:bg-[color-mix(in_srgb,currentColor_15%,transparent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
         >
-          <RefreshCw className="h-4 w-4" aria-hidden="true" />
+          <RefreshCw className={`h-4 w-4 ${loading ? 'motion-safe:animate-spin' : ''}`} aria-hidden="true" />
           Refresh
         </button>
       }
@@ -74,7 +72,10 @@ export default function TicketListCard({
         </div>
       ) : null}
 
-      {loading ? (
+      {/* Skeleton on the first load only. The page reloads the list on every
+          selection, and swapping the rows out would reset the list's scroll and
+          shift the detail pane under the participant. */}
+      {loading && totalCount === 0 ? (
         <ListRowsSkeleton />
       ) : tickets.length === 0 ? (
         <EmptyState
@@ -92,18 +93,11 @@ export default function TicketListCard({
           description={
             isSearching
               ? 'Try a ticket number, a word from the subject, or a category.'
-              : 'Ask the team a question and the conversation will appear here.'
-          }
-          action={
-            isSearching ? undefined : (
-              <button type="button" onClick={onCreate} className={listTheme.primaryButton}>
-                Create Ticket
-              </button>
-            )
+              : 'Use Create Ticket to ask the team a question. The conversation will appear here.'
           }
         />
       ) : (
-        <ul className={`-mx-2 px-0.5 xl:max-h-[720px] xl:overflow-y-auto ${listTheme.list}`}>
+        <ul aria-busy={loading} className={`-mx-2 px-0.5 xl:max-h-[720px] xl:overflow-y-auto ${listTheme.list}`}>
           {tickets.map(ticket => (
             <TicketRow
               key={ticket.id}
