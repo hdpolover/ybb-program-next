@@ -61,7 +61,7 @@ interface SortBarProps<F extends string> {
 /** What the sortable column headers were, as buttons that wrap with the row width. */
 export function SortBar<F extends string>({ options, field, direction, onSort }: SortBarProps<F>) {
   return (
-    <div className="mb-4 flex flex-wrap items-center gap-2" role="group" aria-label="Sort by">
+    <div className="mb-3 flex flex-wrap items-center gap-1.5" role="group" aria-label="Sort by">
       <span className="text-xs font-semibold text-slate-600">Sort by</span>
       {options.map(option => {
         const isActive = option.value === field;

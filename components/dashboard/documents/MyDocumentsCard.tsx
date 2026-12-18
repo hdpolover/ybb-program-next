@@ -121,7 +121,7 @@ export default function MyDocumentsCard({
                    is unavailable (not submitted, or no release batch covering the
                    submission date) are indistinguishable from here, and telling
                    someone to submit is correct advice in both cases. */
-                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-xl bg-slate-50 px-3 py-2.5 ring-1 ring-slate-200">
+                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-lg bg-slate-50 px-3 py-2 ring-1 ring-slate-200">
                   <div className="min-w-0 flex-[1_1_14rem] space-y-1 text-xs text-slate-600">
                     <p>
                       Your Invitation Letter will be available once released.{' '}

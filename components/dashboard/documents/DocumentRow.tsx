@@ -39,9 +39,9 @@ export default function DocumentRow({
         {eyebrow ? <p className={`break-words ${listTheme.rowEyebrow}`}>{eyebrow}</p> : null}
         <p className={listTheme.rowLabel}>{title}</p>
         {description ? (
-          <p className="mt-0.5 break-words text-xs leading-relaxed text-slate-600">{description}</p>
+          <p className="mt-0.5 break-words text-xs leading-snug text-slate-600">{description}</p>
         ) : null}
-        {meta ? <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">{meta}</div> : null}
+        {meta ? <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">{meta}</div> : null}
       </div>
 
       {actions ? <div className={listTheme.rowActions}>{actions}</div> : null}

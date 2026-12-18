@@ -97,7 +97,7 @@ export default function PaymentRow({
         <p className={listTheme.rowLabel}>{payment.label}</p>
         {/* A paid row is settled: the green tile already says so, nothing to add. */}
         {display.tone !== 'paid' ? (
-          <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className={`${listTheme.badgeBase} ${TONE_BADGE[tone.tile]}`}>
               <ToneIcon className="h-3 w-3" aria-hidden="true" />
               {display.statusLabel}
@@ -110,7 +110,7 @@ export default function PaymentRow({
       </div>
 
       <div className={paymentsTheme.paymentRowSettle}>
-        <p className="min-w-0 break-words text-xl font-extrabold leading-none tracking-tight text-slate-900 tabular-nums">
+        <p className="min-w-0 break-words text-base font-extrabold leading-none tracking-tight text-slate-900 tabular-nums">
           {amount.currency ? (
             <span className="mr-1 text-[11px] font-bold tracking-normal text-slate-500">
               {amount.currency}
@@ -168,7 +168,7 @@ export default function PaymentRow({
           The only way forward is the other category, so offer the switch here
           rather than leaving a dead row. */}
       {windowClosed ? (
-        <div className="flex basis-full flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-xl bg-amber-50 px-3 py-2.5 ring-1 ring-amber-200">
+        <div className="flex basis-full flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-lg bg-amber-50 px-3 py-2 ring-1 ring-amber-200">
           <p className="min-w-0 flex-[1_1_12rem] text-xs font-medium text-amber-900">
             {REGISTRATION_WINDOW_CLOSED_ROW_MESSAGE}
           </p>

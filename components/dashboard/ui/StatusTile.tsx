@@ -44,23 +44,23 @@ export default function StatusTile({ tone, caption, icon: Icon, date }: StatusTi
 
   return (
     <div
-      className={`flex w-16 shrink-0 flex-col self-start overflow-hidden rounded-xl text-center ring-1 ${classes.tile}`}
+      className={`flex w-14 shrink-0 flex-col self-start overflow-hidden rounded-lg text-center ring-1 ${classes.tile}`}
     >
-      <p className={`px-1 py-1 text-[10px] font-bold uppercase leading-none tracking-wide ${classes.band}`}>
+      <p className={`px-0.5 py-[3px] text-[10px] font-bold uppercase leading-none ${classes.band}`}>
         {caption}
       </p>
-      <div className="flex min-h-[2.75rem] flex-col items-center justify-center px-1 py-1.5">
+      <div className="flex min-h-[2.125rem] flex-col items-center justify-center px-0.5 py-0.5">
         {date ? (
           <time dateTime={date.toISOString()} title={FULL_DATE.format(date)}>
-            <span className="block text-2xl font-extrabold leading-none tabular-nums">
+            <span className="block text-lg font-extrabold leading-none tabular-nums">
               {DAY.format(date)}
             </span>
-            <span className="mt-1 block text-[10px] font-semibold leading-none">
+            <span className="mt-0.5 block text-[10px] font-semibold leading-none">
               {MONTH_YEAR.format(date)}
             </span>
           </time>
         ) : (
-          <Icon className="h-6 w-6" aria-hidden="true" />
+          <Icon className="h-5 w-5" aria-hidden="true" />
         )}
       </div>
     </div>

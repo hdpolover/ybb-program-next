@@ -41,7 +41,7 @@ export default function TicketListCard({
         <button
           type="button"
           onClick={onRefresh}
-          className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-current px-3.5 text-xs font-semibold transition hover:bg-[color-mix(in_srgb,currentColor_15%,transparent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+          className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-current px-3 text-xs font-semibold transition hover:bg-[color-mix(in_srgb,currentColor_15%,transparent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
         >
           <RefreshCw className={`h-4 w-4 ${loading ? 'motion-safe:animate-spin' : ''}`} aria-hidden="true" />
           Refresh
@@ -49,10 +49,10 @@ export default function TicketListCard({
       }
     >
       {totalCount > 0 ? (
-        <div className="mb-4">
+        <div className="mb-3">
           <div className="relative">
             <Search
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
               aria-hidden="true"
             />
             <input
@@ -61,7 +61,7 @@ export default function TicketListCard({
               onChange={event => onSearchChange(event.target.value)}
               placeholder="Search tickets"
               aria-label="Search by ticket number, subject or category"
-              className="min-h-10 w-full rounded-full border border-slate-300 bg-white pl-10 pr-4 text-sm text-slate-900 outline-none placeholder:text-slate-500 focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
+              className="min-h-9 w-full rounded-full border border-slate-300 bg-white pl-9 pr-3.5 text-[13px] text-slate-900 outline-none placeholder:text-slate-500 focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
             />
           </div>
           {isSearching ? (
