@@ -236,39 +236,28 @@ export const dashboardTheme = {
     tableHeaderRow: 'mb-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between',
     tableTitle: 'text-sm font-extrabold uppercase tracking-wide text-slate-700',
     tableSubtitle: 'mt-1 text-xs text-slate-500',
-    tableControlsWrapper: 'flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4',
-    tableShowWrapper: 'flex items-center gap-2 text-xs text-slate-600',
-    tableShowSelect:
-      'h-8 rounded-md border border-slate-200 bg-white px-2 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-primary/100',
-    tableSearchWrapper:
-      'flex w-full items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-600 sm:w-auto',
-    tableSearchInput:
-      'w-full border-none bg-transparent text-xs text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-0 sm:w-52',
-    tableOuter: 'overflow-x-auto -mx-5 px-5 sm:mx-0 sm:px-0',
-    table: 'w-full min-w-[900px] text-left text-sm',
-    tableHeadRow: 'bg-primary text-xs font-semibold uppercase tracking-wide text-primary-foreground',
-    tableHeadCell: 'px-4 py-3 whitespace-nowrap',
-    tableHeadCellRight: 'px-4 py-3 text-right whitespace-nowrap',
-    tableBody: 'divide-y divide-slate-100 bg-white text-slate-800',
-    tableRow: '',
-    paymentInfoCell: 'px-4 py-3 text-sm font-medium text-slate-900',
-    statusCell: 'px-4 py-3',
-    periodCell: 'px-4 py-3 text-sm text-slate-700',
-    amountCell: 'px-4 py-3 text-sm font-semibold text-slate-900',
-    syncDateCell: 'px-4 py-3 text-sm text-slate-700',
-    actionsCell: 'px-4 py-3 text-right',
+    // One wrapping row per payment at every width: the content area sits
+    // beside a sidebar, so viewport breakpoints cannot tell how wide it is.
+    paymentList: 'divide-y divide-slate-100',
+    paymentRow: 'flex flex-wrap items-center gap-x-6 gap-y-3 py-4',
+    paymentRowIdentity: 'min-w-0 flex-[1_1_14rem]',
+    paymentRowType: 'text-[11px] font-semibold uppercase tracking-wide text-slate-500',
+    paymentRowLabel: 'min-w-0 break-words text-sm font-semibold text-slate-900',
+    paymentRowMeta: 'mt-1 break-words text-xs text-slate-500',
+    paymentRowMoney: 'min-w-0 flex-[0_1_10rem] space-y-1',
+    paymentRowAmount: 'break-words text-sm font-bold text-slate-900',
+    paymentRowActions: 'ml-auto flex max-w-full flex-wrap items-center justify-end gap-2',
     statusBadgeBase:
       'inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1',
     statusBadgePaid: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
     statusBadgeUnpaid: 'bg-rose-50 text-rose-700 ring-rose-200',
-    actionsWrapper: 'inline-flex items-center gap-2',
-    primaryIconButton:
-      'inline-flex h-7 w-7 items-center justify-center rounded-md border border-primary bg-primary text-slate-50 shadow-sm transition hover:bg-primary',
-    secondaryIconButton:
-      'inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 bg-slate-50 text-slate-700 shadow-sm transition hover:bg-slate-100',
-    tertiaryIconButton:
-      'inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:bg-slate-50',
-    tableFooterText: 'mt-3 text-xs text-slate-500',
+    // Loading mutes the fill only; the outline stays so the button keeps its shape.
+    primaryActionButton:
+      'inline-flex min-h-9 items-center gap-1.5 rounded-md border border-primary bg-primary px-3 text-xs font-semibold text-primary-foreground shadow-sm transition hover:bg-[color-mix(in_srgb,var(--color-primary)_88%,black)] disabled:cursor-wait disabled:bg-[color-mix(in_srgb,var(--color-primary)_55%,white)]',
+    secondaryActionButton:
+      'inline-flex min-h-9 items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-100 disabled:cursor-wait disabled:bg-white disabled:text-slate-400',
+    tertiaryActionButton:
+      'inline-flex min-h-9 items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:cursor-wait disabled:bg-slate-50 disabled:text-slate-400',
     historyListWrapper: 'p-0',
     historyList: 'divide-y divide-slate-100',
     historyListItem: 'p-4',
