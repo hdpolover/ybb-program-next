@@ -160,7 +160,7 @@ export default function SignedCopyUpload({
   const showNote = (submissionStatus === 'rejected' || submissionStatus === 'revision_requested') && submissionNote;
 
   return (
-    <div className="space-y-2 rounded-xl bg-slate-50 px-3 py-2.5 ring-1 ring-slate-200">
+    <div className="space-y-1.5 rounded-lg bg-slate-50 px-3 py-2 ring-1 ring-slate-200">
       <StatusChip submissionStatus={submissionStatus} />
 
       {isApproved && (

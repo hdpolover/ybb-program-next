@@ -41,7 +41,7 @@ export default function TicketRow({ ticket, isSelected, onSelect }: TicketRowPro
         type="button"
         onClick={onSelect}
         aria-current={isSelected ? 'true' : undefined}
-        className={`flex w-full flex-wrap items-center gap-x-4 gap-y-3 rounded-xl px-2 py-3 text-left transition focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-slate-900 ${
+        className={`flex w-full flex-wrap items-center gap-x-3 gap-y-2 rounded-xl px-2 py-2 text-left transition focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-slate-900 ${
           isSelected
             ? 'bg-[color-mix(in_srgb,var(--color-primary)_8%,white)] ring-1 ring-inset ring-[color-mix(in_srgb,var(--color-primary)_35%,white)]'
             : 'hover:bg-slate-50'
@@ -61,7 +61,7 @@ export default function TicketRow({ ticket, isSelected, onSelect }: TicketRowPro
             {toTitleCaseFromToken(ticket.status)}
             {updatedAt ? `, updated ${LONG_DATE.format(updatedAt)}` : ''}
           </span>
-          <span className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
             {status.badge ? (
               <span aria-hidden="true" className={`${listTheme.badgeBase} ${TONE_BADGE[status.tone]}`}>
                 {status.badge}
@@ -81,7 +81,7 @@ export default function TicketRow({ ticket, isSelected, onSelect }: TicketRowPro
         </span>
 
         <span
-          className={`ml-auto inline-flex min-h-9 items-center gap-1 rounded-full border px-3.5 text-xs font-semibold ${
+          className={`ml-auto inline-flex min-h-9 items-center gap-1 rounded-full border px-3 text-xs font-semibold ${
             isSelected
               ? 'border-primary bg-primary text-primary-foreground'
               : 'border-slate-300 bg-white text-slate-700'

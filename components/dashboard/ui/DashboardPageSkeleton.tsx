@@ -35,21 +35,21 @@ function PaymentsListSkeleton() {
       <SkeletonBlock className="h-20" />
 
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-        <div className="bg-slate-200/70 px-4 py-3 sm:px-5">
-          <SkeletonBlock className="h-5 w-40 bg-white/70" />
+        <div className="flex min-h-10 items-center bg-slate-200/70 px-4 py-2 sm:px-5">
+          <SkeletonBlock className="h-4 w-36 bg-white/70" />
         </div>
 
         {/* Mirrors PaymentRow: date tile, name, then amount and actions, wrapping the same way. */}
-        <div className="divide-y divide-slate-100 p-4 sm:p-5">
+        <div className="divide-y divide-slate-100 px-4 py-3 sm:px-5 sm:py-4">
           {[0, 1, 2].map(row => (
-            <div key={row} className="flex flex-wrap items-center gap-x-4 gap-y-3 py-4 first:pt-0 last:pb-0">
-              <SkeletonBlock className="h-[4.25rem] w-16 shrink-0" />
+            <div key={row} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3 first:pt-0 last:pb-0">
+              <SkeletonBlock className="h-[3.125rem] w-14 shrink-0" />
               <div className="min-w-0 flex-[999_1_9rem] space-y-2">
                 <SkeletonBlock className="h-4 w-48 max-w-full" />
                 <SkeletonBlock className="h-3 w-28 max-w-full" />
               </div>
-              <div className="flex min-w-0 flex-[1_1_30rem] flex-wrap items-center gap-x-4 gap-y-2">
-                <SkeletonBlock className="h-6 w-28" />
+              <div className="flex min-w-0 flex-[1_1_30rem] flex-wrap items-center gap-x-3 gap-y-2">
+                <SkeletonBlock className="h-5 w-24" />
                 <div className="ml-auto flex flex-wrap justify-end gap-2">
                   <SkeletonBlock className="h-9 w-24 rounded-full" />
                   <SkeletonBlock className="h-9 w-24 rounded-full" />

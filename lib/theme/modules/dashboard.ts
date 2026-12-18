@@ -90,22 +90,22 @@ export const dashboardTheme = {
     card:
       'overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_8px_30px_rgba(15,23,42,0.06)]',
     header:
-      'flex flex-wrap items-center justify-between gap-x-4 gap-y-1 bg-primary px-4 py-3 text-primary-foreground sm:px-5',
+      'flex flex-wrap items-center justify-between min-h-10 gap-x-3 gap-y-1 bg-primary px-4 py-2 text-primary-foreground sm:px-5',
     list: 'divide-y divide-slate-100',
-    row: 'flex flex-wrap items-center gap-x-4 gap-y-3 py-4 first:pt-0 last:pb-0',
+    row: 'flex flex-wrap items-center gap-x-3 gap-y-2 py-3 first:pt-0 last:pb-0',
     // 999:1 grow: beside the actions the name takes all spare width; once the
     // actions wrap to their own line they stretch across it.
     rowIdentity: 'min-w-0 flex-[999_1_9rem]',
     rowEyebrow: 'text-[11px] font-semibold uppercase tracking-wide text-slate-500',
-    rowLabel: 'break-words text-[15px] font-bold leading-snug text-slate-900',
+    rowLabel: 'break-words text-sm font-semibold leading-snug text-slate-900',
     rowActions: 'ml-auto flex flex-wrap items-center justify-end gap-2',
     badgeBase:
       'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1',
     // Loading mutes the fill only; the outline stays so the button keeps its shape.
     primaryButton:
-      'inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-primary bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition hover:bg-[color-mix(in_srgb,var(--color-primary)_88%,black)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:cursor-wait disabled:bg-[color-mix(in_srgb,var(--color-primary)_12%,white)] disabled:text-slate-700 disabled:shadow-none',
+      'inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full border border-primary bg-primary px-3.5 text-[13px] font-semibold text-primary-foreground shadow-sm transition hover:bg-[color-mix(in_srgb,var(--color-primary)_88%,black)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:cursor-wait disabled:bg-[color-mix(in_srgb,var(--color-primary)_12%,white)] disabled:text-slate-700 disabled:shadow-none',
     secondaryButton:
-      'inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full border border-slate-300 bg-white px-3.5 text-xs font-semibold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:cursor-wait disabled:bg-slate-100 disabled:text-slate-500',
+      'inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:cursor-wait disabled:bg-slate-100 disabled:text-slate-500',
   },
   dashboardPayments: {
     sectionWrapper: 'space-y-6',
@@ -237,7 +237,7 @@ export const dashboardTheme = {
     tableTitle: 'text-sm font-extrabold uppercase tracking-wide text-slate-700',
     tableSubtitle: 'mt-1 text-xs text-slate-500',
     // Amount and actions of a payment row; the rest of the row is dashboardList.
-    paymentRowSettle: 'flex min-w-0 flex-[1_1_30rem] flex-wrap items-center gap-x-4 gap-y-2',
+    paymentRowSettle: 'flex min-w-0 flex-[1_1_30rem] flex-wrap items-center gap-x-3 gap-y-2',
     historyListWrapper: 'p-0',
     historyList: 'divide-y divide-slate-100',
     historyListItem: 'p-4',
