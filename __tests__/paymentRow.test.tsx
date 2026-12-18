@@ -21,8 +21,7 @@ function renderRow(payment: Partial<RowPayment>) {
           label: 'Registration Fee',
           status: 'unpaid',
           paymentType: 'Registration Fee',
-          period: '1 Oct 2026 - 31 Oct 2026',
-          deadline: '5 days left',
+          dueDate: '2026-10-31T16:59:00.000Z',
           amount: 'USD 15.00',
           ...payment,
         }}
@@ -38,7 +37,7 @@ function renderRow(payment: Partial<RowPayment>) {
 
 describe('PaymentRow actions', () => {
   it('paid row offers Details and Invoice, not Pay now', () => {
-    renderRow({ status: 'paid', hasInvoice: true, deadline: 'Paid 22 Oct 2026, 06:27' });
+    renderRow({ status: 'paid', hasInvoice: true, paidAt: '2026-10-22T06:27:00.000Z' });
     expect(screen.getByRole('button', { name: 'Details' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Invoice' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Pay now' })).toBeNull();

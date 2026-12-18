@@ -34,27 +34,26 @@ function PaymentsListSkeleton() {
 
       <SkeletonBlock className="h-20" />
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
-        <div className="space-y-2">
-          <SkeletonBlock className="h-5 w-40" />
-          <SkeletonBlock className="h-4 w-72 max-w-full" />
+      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+        <div className="bg-slate-200/70 px-4 py-3 sm:px-5">
+          <SkeletonBlock className="h-5 w-40 bg-white/70" />
         </div>
 
-        {/* Mirrors PaymentRow: identity, money, actions, wrapping the same way. */}
-        <div className="mt-3 divide-y divide-slate-100">
+        {/* Mirrors PaymentRow: date tile, name, then amount and actions, wrapping the same way. */}
+        <div className="divide-y divide-slate-100 p-4 sm:p-5">
           {[0, 1, 2].map(row => (
-            <div key={row} className="flex flex-wrap items-center gap-x-6 gap-y-3 py-4">
-              <div className="min-w-0 flex-[1_1_14rem] space-y-2">
+            <div key={row} className="flex flex-wrap items-center gap-x-4 gap-y-3 py-4 first:pt-0 last:pb-0">
+              <SkeletonBlock className="h-[4.25rem] w-16 shrink-0" />
+              <div className="min-w-0 flex-[999_1_9rem] space-y-2">
                 <SkeletonBlock className="h-4 w-48 max-w-full" />
-                <SkeletonBlock className="h-3 w-36 max-w-full" />
-              </div>
-              <div className="min-w-0 flex-[0_1_10rem] space-y-2">
-                <SkeletonBlock className="h-4 w-24" />
                 <SkeletonBlock className="h-3 w-28 max-w-full" />
               </div>
-              <div className="ml-auto flex gap-2">
-                <SkeletonBlock className="h-9 w-20" />
-                <SkeletonBlock className="h-9 w-20" />
+              <div className="flex min-w-0 flex-[1_1_30rem] flex-wrap items-center gap-x-4 gap-y-2">
+                <SkeletonBlock className="h-6 w-28" />
+                <div className="ml-auto flex flex-wrap justify-end gap-2">
+                  <SkeletonBlock className="h-9 w-24 rounded-full" />
+                  <SkeletonBlock className="h-9 w-24 rounded-full" />
+                </div>
               </div>
             </div>
           ))}
