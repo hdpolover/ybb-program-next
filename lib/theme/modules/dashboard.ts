@@ -254,9 +254,9 @@ export const dashboardTheme = {
     statusBadgeUnpaid: 'bg-rose-50 text-rose-700 ring-rose-200',
     // Loading mutes the fill only; the outline stays so the button keeps its shape.
     primaryActionButton:
-      'inline-flex min-h-10 items-center gap-2 rounded-full border border-primary bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition hover:bg-[color-mix(in_srgb,var(--color-primary)_88%,black)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:cursor-wait disabled:bg-[color-mix(in_srgb,var(--color-primary)_55%,white)]',
+      'inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-primary bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition hover:bg-[color-mix(in_srgb,var(--color-primary)_88%,black)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:cursor-wait disabled:bg-[color-mix(in_srgb,var(--color-primary)_12%,white)] disabled:text-slate-700 disabled:shadow-none',
     secondaryActionButton:
-      'inline-flex min-h-9 items-center gap-1.5 rounded-full border border-slate-300 bg-white px-3.5 text-xs font-semibold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:cursor-wait disabled:bg-slate-100 disabled:text-slate-500',
+      'inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full border border-slate-300 bg-white px-3.5 text-xs font-semibold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:cursor-wait disabled:bg-slate-100 disabled:text-slate-500',
     historyListWrapper: 'p-0',
     historyList: 'divide-y divide-slate-100',
     historyListItem: 'p-4',

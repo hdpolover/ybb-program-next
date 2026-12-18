@@ -167,11 +167,15 @@ export default function PaymentRow({
           {amount.value}
         </p>
 
+        {/* Pay now and the Details/Invoice pair are the two things that wrap,
+            so a narrow row gets Pay now across the line and the pair sharing
+            the next one, never a lone button. Nothing grows until it wraps:
+            the container is only as wide as its content while that fits. */}
         <div className={paymentsTheme.paymentRowActions}>
           {rowAction === 'pay' ? (
             <button
               type="button"
-              className={paymentsTheme.primaryActionButton}
+              className={`grow ${paymentsTheme.primaryActionButton}`}
               disabled={isLoading}
               onClick={() => onAction('make-payment')}
             >
@@ -179,27 +183,31 @@ export default function PaymentRow({
               Pay now
             </button>
           ) : null}
-          {canViewDetail ? (
-            <button
-              type="button"
-              className={paymentsTheme.secondaryActionButton}
-              disabled={isLoading}
-              onClick={() => onAction('detail')}
-            >
-              <Eye className="h-4 w-4" aria-hidden="true" />
-              Details
-            </button>
-          ) : null}
-          {canPrintInvoice ? (
-            <button
-              type="button"
-              className={paymentsTheme.secondaryActionButton}
-              disabled={isLoading}
-              onClick={() => onAction('print')}
-            >
-              <Printer className="h-4 w-4" aria-hidden="true" />
-              Invoice
-            </button>
+          {canViewDetail || canPrintInvoice ? (
+            <div className="flex grow gap-2">
+              {canViewDetail ? (
+                <button
+                  type="button"
+                  className={`grow ${paymentsTheme.secondaryActionButton}`}
+                  disabled={isLoading}
+                  onClick={() => onAction('detail')}
+                >
+                  <Eye className="h-4 w-4" aria-hidden="true" />
+                  Details
+                </button>
+              ) : null}
+              {canPrintInvoice ? (
+                <button
+                  type="button"
+                  className={`grow ${paymentsTheme.secondaryActionButton}`}
+                  disabled={isLoading}
+                  onClick={() => onAction('print')}
+                >
+                  <Printer className="h-4 w-4" aria-hidden="true" />
+                  Invoice
+                </button>
+              ) : null}
+            </div>
           ) : null}
         </div>
       </div>
