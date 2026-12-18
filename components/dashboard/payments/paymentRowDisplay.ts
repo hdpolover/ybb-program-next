@@ -106,16 +106,3 @@ export function splitAmount(amount: string): { currency: string | null; value: s
   const match = /^([A-Z]{3})\s+(\S.*)$/.exec(amount.trim());
   return match ? { currency: match[1], value: match[2] } : { currency: null, value: amount };
 }
-
-const TILE_DAY = new Intl.DateTimeFormat('en-GB', { day: 'numeric' });
-const TILE_MONTH_YEAR = new Intl.DateTimeFormat('en-GB', { month: 'short', year: 'numeric' });
-const FULL_DATE = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-
-/** Date parts for the tile, in the viewer's own timezone like the rest of the list. */
-export function toTileDate(date: Date): { day: string; monthYear: string; full: string } {
-  return {
-    day: TILE_DAY.format(date),
-    monthYear: TILE_MONTH_YEAR.format(date),
-    full: FULL_DATE.format(date),
-  };
-}

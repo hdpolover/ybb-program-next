@@ -5,7 +5,7 @@
 // for why each client-side check exists.
 
 import { useRef, useState } from 'react';
-import { Clock, CheckCircle2, XCircle, RotateCcw, FileText } from 'lucide-react';
+import { Clock, CheckCircle2, XCircle, RotateCcw, FileText, Upload } from 'lucide-react';
 import { componentsTheme } from '@/lib/theme/components';
 import { getErrorMessage } from '@/lib/api/response';
 import { withTimeoutSignal } from '@/lib/api/fetchWithTimeout';
@@ -42,6 +42,7 @@ function isAbortLike(err: unknown): boolean {
 }
 
 const theme = componentsTheme.dashboardDocuments;
+const listTheme = componentsTheme.dashboardList;
 
 /**
  * A real chip, separate from the body copy below it — the "in review" text
@@ -159,68 +160,71 @@ export default function SignedCopyUpload({
   const showNote = (submissionStatus === 'rejected' || submissionStatus === 'revision_requested') && submissionNote;
 
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-2 rounded-xl bg-slate-50 px-3 py-2.5 ring-1 ring-slate-200">
       <StatusChip submissionStatus={submissionStatus} />
 
       {isApproved && (
-        <p className="text-[11px] text-emerald-700">
+        <p className="text-xs text-emerald-800">
           This signed copy has been approved. No further action is needed.
         </p>
       )}
       {isUploaded && (
-        <p className="text-[11px] text-amber-700">
+        <p className="text-xs text-amber-800">
           Signed copy submitted, awaiting review. We will let you know once it has been checked.
         </p>
       )}
-      {showNote && <p className="text-[11px] text-slate-700 break-words">{submissionNote}</p>}
+      {showNote && <p className="break-words text-xs text-slate-700">{submissionNote}</p>}
       {reviewedAtLabel && (isApproved || submissionStatus === 'rejected') && (
-        <p className="text-[11px] text-slate-500">Reviewed on {reviewedAtLabel}</p>
+        <p className="text-xs text-slate-600">Reviewed on {reviewedAtLabel}</p>
       )}
 
-      {signedCopyUrl && (
-        <a
-          href={signedCopyUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex w-fit items-center gap-1 text-[11px] font-medium text-blue-600 hover:underline"
-        >
-          <FileText className="h-3.5 w-3.5" />
-          View the file you uploaded
-        </a>
-      )}
-
-      {/* Keyed on status alone: the documents response can omit signedCopyUrl
-          (e.g. when presigning it fails), and treating that as "not submitted"
-          put the upload button back as if the upload had been lost. */}
-      {isApproved ? null : isUploaded ? (
-        <button
-          type="button"
-          onClick={openPicker}
-          disabled={uploading}
-          className="w-fit text-[11px] text-zinc-500 underline hover:text-zinc-700 disabled:opacity-60"
-        >
-          {uploading ? 'Uploading…' : 'Replace'}
-        </button>
-      ) : (
-        <button
-          type="button"
-          onClick={openPicker}
-          disabled={uploading}
-          className="inline-flex w-fit items-center gap-1 rounded-md border border-zinc-300 bg-white px-2.5 py-1 text-[11px] font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-60"
-        >
-          {uploading ? 'Uploading…' : 'Upload Signed Copy'}
-        </button>
-      )}
+      <div className="flex flex-wrap items-center gap-2">
+        {/* Keyed on status alone: the documents response can omit signedCopyUrl
+            (e.g. when presigning it fails), and treating that as "not submitted"
+            put the upload button back as if the upload had been lost. */}
+        {isApproved ? null : isUploaded ? (
+          <button
+            type="button"
+            onClick={openPicker}
+            disabled={uploading}
+            className={listTheme.secondaryButton}
+          >
+            <Upload className="h-4 w-4" aria-hidden="true" />
+            {uploading ? 'Uploading…' : 'Replace'}
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={openPicker}
+            disabled={uploading}
+            className={listTheme.primaryButton}
+          >
+            <Upload className="h-4 w-4" aria-hidden="true" />
+            {uploading ? 'Uploading…' : 'Upload Signed Copy'}
+          </button>
+        )}
+        {signedCopyUrl && (
+          <a
+            href={signedCopyUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={listTheme.secondaryButton}
+          >
+            <FileText className="h-4 w-4" aria-hidden="true" />
+            View the file you uploaded
+          </a>
+        )}
+      </div>
       {!isApproved && (
-        <p className="text-[11px] text-zinc-500">PDF, DOC/DOCX, or a JPG/PNG photo, up to {MAX_MB} MB.</p>
+        <p className="text-xs text-slate-600">PDF, DOC/DOCX, or a JPG/PNG photo, up to {MAX_MB} MB.</p>
       )}
       {error && (
-        <p role="alert" className="mt-1 text-[11px] text-red-600">
+        <p role="alert" className="text-xs text-red-700">
           {error}
         </p>
       )}
       {success && !error && (
-        <p role="status" className="mt-1 text-[11px] text-emerald-600">
+        <p role="status" className="text-xs text-emerald-800">
           {success}
         </p>
       )}

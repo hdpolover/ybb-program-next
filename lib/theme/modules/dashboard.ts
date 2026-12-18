@@ -63,34 +63,13 @@ export const dashboardTheme = {
     tabsWrapper:
       'inline-flex max-w-full overflow-x-auto rounded-full border border-slate-200 bg-slate-50 p-1 text-sm font-medium text-slate-600',
     tabButton:
-      'shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/100 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-50 sm:px-4 sm:text-sm',
-    tabButtonActive: 'bg-white text-primary shadow-sm',
+      'inline-flex min-h-9 shrink-0 items-center whitespace-nowrap rounded-full px-3 text-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/100 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-50 sm:px-4 sm:text-sm',
+    tabButtonActive: 'bg-white text-slate-900 shadow-sm',
     tabButtonInactive: 'text-slate-600 hover:text-slate-900 hover:bg-white/60',
-    tableCard:
-      'overflow-hidden rounded-2xl bg-white shadow-[0_8px_30px_rgba(2,6,23,0.06)] ring-1 ring-slate-200',
-    tableOuter: 'overflow-x-auto',
-    tableInner: 'min-w-[820px]',
-    tableHeader:
-      'items-center gap-4 whitespace-nowrap bg-primary px-6 py-3 text-xs font-semibold uppercase tracking-wide text-primary-foreground',
-    tableHeaderSortButton: 'flex items-center gap-1 text-left',
-    tableHeaderSortButtonRight: 'ml-auto flex items-center gap-1 text-right',
-    tableHeaderSortIcon: 'text-[10px] leading-none',
-    tableBody: 'divide-y divide-slate-100 bg-white',
-    tableRow: 'items-center gap-4 whitespace-nowrap px-6 py-3 text-sm text-slate-700 hover:bg-slate-50/80',
-    docNameCell: 'truncate font-semibold text-slate-900',
-    docDescriptionCell: 'truncate text-slate-600',
-    docTypeCell: 'text-slate-700',
-    actionCell: 'flex justify-end',
-    downloadButton:
-      'inline-flex items-center gap-1 rounded-full bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground shadow-sm transition hover:bg-primary',
     emptyStateWrapper:
       'flex min-h-[260px] flex-col items-center justify-center bg-slate-50 px-6 py-10 text-center',
-    emptyStateImageWrapper: 'mb-4 flex items-center justify-center',
     emptyStateTitle: 'text-base font-extrabold text-slate-900',
     emptyStateText: 'mt-1 max-w-md text-sm text-slate-600',
-    certificatesSectionWrapper: 'space-y-4 pt-4',
-    certificatesTitle: 'text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl',
-    certificatesSubtitle: 'mt-1 max-w-2xl text-xs text-slate-500 sm:text-sm',
     statusBadgeBase: 'inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1',
     statusApproved: 'bg-emerald-50 text-emerald-700 ring-emerald-100',
     statusOngoing: 'bg-primary/5 text-primary ring-primary/20',
@@ -103,6 +82,30 @@ export const dashboardTheme = {
     docStatusChipApproved: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
     docStatusChipRejected: 'bg-rose-50 text-rose-700 ring-rose-200',
     docStatusChipRevision: 'bg-orange-50 text-orange-700 ring-orange-200',
+  },
+  // Shared by the payments, documents and support ticket lists.
+  // One wrapping row per item at every width: the content area sits beside a
+  // sidebar, so viewport breakpoints cannot tell how wide it is.
+  dashboardList: {
+    card:
+      'overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_8px_30px_rgba(15,23,42,0.06)]',
+    header:
+      'flex flex-wrap items-center justify-between gap-x-4 gap-y-1 bg-primary px-4 py-3 text-primary-foreground sm:px-5',
+    list: 'divide-y divide-slate-100',
+    row: 'flex flex-wrap items-center gap-x-4 gap-y-3 py-4 first:pt-0 last:pb-0',
+    // 999:1 grow: beside the actions the name takes all spare width; once the
+    // actions wrap to their own line they stretch across it.
+    rowIdentity: 'min-w-0 flex-[999_1_9rem]',
+    rowEyebrow: 'text-[11px] font-semibold uppercase tracking-wide text-slate-500',
+    rowLabel: 'break-words text-[15px] font-bold leading-snug text-slate-900',
+    rowActions: 'ml-auto flex flex-wrap items-center justify-end gap-2',
+    badgeBase:
+      'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1',
+    // Loading mutes the fill only; the outline stays so the button keeps its shape.
+    primaryButton:
+      'inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-primary bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition hover:bg-[color-mix(in_srgb,var(--color-primary)_88%,black)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:cursor-wait disabled:bg-[color-mix(in_srgb,var(--color-primary)_12%,white)] disabled:text-slate-700 disabled:shadow-none',
+    secondaryButton:
+      'inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full border border-slate-300 bg-white px-3.5 text-xs font-semibold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:cursor-wait disabled:bg-slate-100 disabled:text-slate-500',
   },
   dashboardPayments: {
     sectionWrapper: 'space-y-6',
@@ -233,30 +236,8 @@ export const dashboardTheme = {
       'inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-xs font-semibold uppercase tracking-wide text-primary-foreground shadow-sm transition hover:bg-primary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 sm:px-5',
     tableTitle: 'text-sm font-extrabold uppercase tracking-wide text-slate-700',
     tableSubtitle: 'mt-1 text-xs text-slate-500',
-    // One wrapping row per payment at every width: the content area sits
-    // beside a sidebar, so viewport breakpoints cannot tell how wide it is.
-    paymentListCard:
-      'overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_8px_30px_rgba(15,23,42,0.06)]',
-    paymentListHeader:
-      'flex flex-wrap items-center justify-between gap-x-4 gap-y-1 bg-primary px-4 py-3 text-primary-foreground sm:px-5',
-    paymentList: 'divide-y divide-slate-100',
-    paymentRow: 'flex flex-wrap items-center gap-x-4 gap-y-3 py-4 first:pt-0 last:pb-0',
-    // 999:1 grow: beside the amount the name takes all spare width; once the
-    // amount and actions wrap to their own line they stretch across it.
-    paymentRowIdentity: 'min-w-0 flex-[999_1_9rem]',
-    paymentRowType: 'text-[11px] font-semibold uppercase tracking-wide text-slate-500',
-    paymentRowLabel: 'break-words text-[15px] font-bold leading-snug text-slate-900',
+    // Amount and actions of a payment row; the rest of the row is dashboardList.
     paymentRowSettle: 'flex min-w-0 flex-[1_1_30rem] flex-wrap items-center gap-x-4 gap-y-2',
-    paymentRowActions: 'ml-auto flex flex-wrap items-center justify-end gap-2',
-    statusBadgeBase:
-      'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1',
-    statusBadgePaid: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
-    statusBadgeUnpaid: 'bg-rose-50 text-rose-700 ring-rose-200',
-    // Loading mutes the fill only; the outline stays so the button keeps its shape.
-    primaryActionButton:
-      'inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-primary bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition hover:bg-[color-mix(in_srgb,var(--color-primary)_88%,black)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:cursor-wait disabled:bg-[color-mix(in_srgb,var(--color-primary)_12%,white)] disabled:text-slate-700 disabled:shadow-none',
-    secondaryActionButton:
-      'inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full border border-slate-300 bg-white px-3.5 text-xs font-semibold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:cursor-wait disabled:bg-slate-100 disabled:text-slate-500',
     historyListWrapper: 'p-0',
     historyList: 'divide-y divide-slate-100',
     historyListItem: 'p-4',
