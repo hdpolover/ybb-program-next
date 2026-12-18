@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -15,8 +14,7 @@ import {
 import { componentsTheme } from '@/lib/theme/components';
 import { Button } from '@/components/ui';
 import DashboardPageSkeleton from '@/components/dashboard/ui/DashboardPageSkeleton';
-import EmptyState from '@/components/ui/EmptyState';
-import PaymentRow from '@/components/dashboard/payments/PaymentRow';
+import PaymentsListCard from '@/components/dashboard/payments/PaymentsListCard';
 import {
   ACTIVE_PROGRAM_CHANGED_EVENT,
   appendProgramId,
@@ -36,7 +34,7 @@ import {
   type CachedPaymentPreview,
 } from '@/lib/dashboard/payments-cache';
 import { toast } from 'sonner';
-import { getCalendarDayDifference, getInclusiveCalendarDaySpan, parseApiDate } from '@/lib/utils';
+import { getCalendarDayDifference, parseApiDate } from '@/lib/utils';
 import { formatDeadlineLocal } from '@/lib/format/deadline';
 import {
   getPaymentErrorMessage,
@@ -56,8 +54,6 @@ interface PaymentItem {
   label: string;
   status: 'paid' | 'unpaid' | 'processing' | 'failed';
   paymentType: string;
-  period: string;
-  deadline: string;
   amount: string;
   syncDate: string;
   hasInvoice?: boolean;
@@ -121,53 +117,6 @@ function formatLocalDate(value: Date): string {
   return formatDeadlineLocal(value, { withTime: false });
 }
 
-function formatLocalDateTime(value: Date): string {
-  return formatDeadlineLocal(value, { withTime: true });
-}
-
-function formatDaysLeft(dueDate: Date): string {
-  const days = getInclusiveCalendarDaySpan(new Date(), dueDate);
-  if (!days || days <= 0) return 'Expired';
-  return `${days} day${days === 1 ? '' : 's'} left`;
-}
-
-function formatDaysOverdue(dueDate: Date): string {
-  const dayDiff = getCalendarDayDifference(dueDate, new Date());
-  const days = dayDiff && dayDiff > 0 ? dayDiff : 1;
-  return `${days} day${days === 1 ? '' : 's'} overdue`;
-}
-
-function toWindowLabel(startDate: Date | null, dueDate: Date | null): string {
-  if (startDate && dueDate) {
-    return `${formatLocalDate(startDate)} - ${formatLocalDate(dueDate)}`;
-  }
-  if (startDate) return `Starts ${formatLocalDate(startDate)}`;
-  if (dueDate) return `Until ${formatLocalDate(dueDate)}`;
-  return '—';
-}
-
-function toDeadlineLabel(
-  dueDate: Date | null,
-  status: PaymentItem['status'],
-  paidAt: Date | null,
-): string {
-  if (status === 'paid') {
-    return paidAt ? `Paid ${formatLocalDateTime(paidAt)}` : 'Completed';
-  }
-
-  if (status === 'processing') {
-    return 'Awaiting verification';
-  }
-
-  if (!dueDate) return 'No deadline';
-
-  const dayDiff = getCalendarDayDifference(new Date(), dueDate);
-  if (dayDiff !== null && dayDiff < 0) {
-    return `${formatLocalDate(dueDate)} • ${formatDaysOverdue(dueDate)}`;
-  }
-  return `${formatLocalDate(dueDate)} • ${formatDaysLeft(dueDate)}`;
-}
-
 function toPaymentItem(value: unknown): PaymentItem | null {
   if (!isRecord(value)) return null;
 
@@ -185,11 +134,6 @@ function toPaymentItem(value: unknown): PaymentItem | null {
     label: typeof value.label === 'string' ? value.label : 'Payment',
     status,
     paymentType: typeof value.paymentType === 'string' ? value.paymentType : 'General',
-    period: toWindowLabel(startDate, dueDate),
-    // "N days overdue" reads as "pay it now"; a closed window cannot be paid.
-    deadline: windowClosed && status !== 'paid' && status !== 'processing'
-      ? 'Registration closed'
-      : toDeadlineLabel(dueDate, status, paidAt),
     amount:
       typeof value.amount === 'string'
         ? value.amount
@@ -753,53 +697,15 @@ export default function PaymentsListSection() {
           document.body
         )}
 
-      <div className={paymentsTheme.tableCard}>
-        {actionError && (
-          <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-            {actionError}
-          </div>
-        )}
-
-        <div className={paymentsTheme.tableHeaderRow}>
-          <div>
-            <h2 className={paymentsTheme.tableTitle}>Payment Details</h2>
-            <p className={paymentsTheme.tableSubtitle}>
-              Your payments for this program, with status and deadline.
-            </p>
-          </div>
-        </div>
-
-        {payments.length === 0 ? (
-          <EmptyState
-            className="w-full rounded-xl bg-slate-50 px-6 py-10 text-center"
-            icon={
-              <Image
-                src="/img/tablenotfounds.png"
-                alt=""
-                width={160}
-                height={144}
-                className="h-auto max-h-36 w-auto"
-              />
-            }
-            title="No payments yet"
-            description="Your payment records will appear here once payments are assigned to your account."
-          />
-        ) : (
-          <ul className={paymentsTheme.paymentList}>
-            {payments.map(payment => (
-              <PaymentRow
-                key={payment.id}
-                payment={payment}
-                isLoading={rowActionLoadingId === payment.id}
-                canSwitchCategory={canSwitchCategory}
-                switchTargetLabel={switchTargetLabel}
-                onSwitch={() => setShowSwitchModal(true)}
-                onAction={target => handlePaymentAction(payment, target)}
-              />
-            ))}
-          </ul>
-        )}
-      </div>
+      <PaymentsListCard
+        payments={payments}
+        actionError={actionError}
+        loadingPaymentId={rowActionLoadingId}
+        canSwitchCategory={canSwitchCategory}
+        switchTargetLabel={switchTargetLabel}
+        onSwitch={() => setShowSwitchModal(true)}
+        onAction={handlePaymentAction}
+      />
     </section>
   );
 }
