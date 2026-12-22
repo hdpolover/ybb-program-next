@@ -105,7 +105,7 @@ function scaledDimensions(width: number, height: number, maxDimension: number): 
 function canvasToJpegBlob(canvas: HTMLCanvasElement, quality: number): Promise<Blob> {
   return new Promise((resolve, reject) => {
     canvas.toBlob(
-      (blob) => (blob ? resolve(blob) : reject(new Error("canvas export failed"))),
+      (blob) => (blob ? resolve(blob) : reject(new ImagePrepError(UNREADABLE_IMAGE_MESSAGE))),
       "image/jpeg",
       quality,
     );

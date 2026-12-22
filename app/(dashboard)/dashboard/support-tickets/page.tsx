@@ -12,17 +12,17 @@ import { readActiveProgramId, resolveActiveProgramId } from '@/lib/dashboard/act
 import EnglishTextInput from '@/components/ui/EnglishTextInput';
 import { useHydrated } from '@/hooks/useHydrated';
 import { sanitizeRichTextHtml } from '@/lib/content/richText';
+import {
+  SUPPORT_ATTACHMENT_COUNT_MESSAGE,
+  SUPPORT_ATTACHMENT_HINT,
+  SUPPORT_ATTACHMENT_MAX_COUNT,
+  SUPPORT_ATTACHMENT_TYPES,
+  uploadSupportAttachments,
+  type SupportTicketAttachment,
+} from '@/lib/dashboard/supportAttachmentUpload';
 
 type TicketStatus = 'open' | 'in_progress' | 'waiting_response' | 'resolved' | 'closed';
 type TicketPriority = 'low' | 'normal' | 'high' | 'urgent';
-
-type SupportTicketAttachment = {
-  fileId: string;
-  fileName: string;
-  fileUrl: string;
-  mimeType?: string;
-  uploadedAt?: string;
-};
 
 type TicketSummary = {
   id: string;
@@ -557,22 +557,6 @@ export default function SupportTicketsPage() {
     void loadTicketDetail(selectedId);
   }, [loadTicketDetail, selectedId]);
 
-  async function uploadAttachment(file: File): Promise<SupportTicketAttachment> {
-    const form = new FormData();
-    form.append('file', file);
-    const res = await fetch('/api/support/attachments', {
-      method: 'POST',
-      body: form,
-    });
-    const json = (await res.json().catch(() => null)) as
-      | { message?: string; data?: SupportTicketAttachment }
-      | null;
-    if (!res.ok || !json?.data) {
-      throw new Error(json?.message ?? 'Failed to upload attachment');
-    }
-    return json.data;
-  }
-
   async function handleAttachmentSelection(
     files: FileList | null,
     target: 'create' | 'reply',
@@ -582,19 +566,14 @@ export default function SupportTicketsPage() {
     if (target === 'create') setUploadingCreateAttachment(true);
     if (target === 'reply') setUploadingReplyAttachment(true);
     setError(null);
-    try {
-      const uploaded = await Promise.all(fileArray.map(uploadAttachment));
-      if (target === 'create') {
-        setCreateAttachments((prev) => [...prev, ...uploaded].slice(0, 6));
-      } else {
-        setReplyAttachments((prev) => [...prev, ...uploaded].slice(0, 6));
-      }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to upload attachment');
-    } finally {
-      if (target === 'create') setUploadingCreateAttachment(false);
-      if (target === 'reply') setUploadingReplyAttachment(false);
-    }
+    const room = SUPPORT_ATTACHMENT_MAX_COUNT - (target === 'create' ? createAttachments : replyAttachments).length;
+    const { uploaded, errors } = await uploadSupportAttachments(fileArray.slice(0, room));
+    if (fileArray.length > room) errors.push(SUPPORT_ATTACHMENT_COUNT_MESSAGE);
+    const setAttachments = target === 'create' ? setCreateAttachments : setReplyAttachments;
+    setAttachments((prev) => [...prev, ...uploaded].slice(0, SUPPORT_ATTACHMENT_MAX_COUNT));
+    if (errors.length > 0) setError(errors.join('\n'));
+    if (target === 'create') setUploadingCreateAttachment(false);
+    if (target === 'reply') setUploadingReplyAttachment(false);
   }
 
   async function handleCreateTicket(event: React.FormEvent) {
@@ -702,19 +681,28 @@ export default function SupportTicketsPage() {
     setSelectedTicket(null);
   }
 
+  const errorNote = error ? (
+    <p role="alert" className="whitespace-pre-line break-words rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
+      {error}
+    </p>
+  ) : null;
+
   return (
     <main className="space-y-5">
       <section className="flex items-center justify-end">
         <button
           type="button"
-          onClick={() => setIsCreateDrawerOpen(true)}
+          onClick={() => {
+            setError(null);
+            setIsCreateDrawerOpen(true);
+          }}
           className={componentsTheme.dashboardList.primaryButton}
         >
           Create Ticket
         </button>
       </section>
 
-      {error ? <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
+      {isCreateDrawerOpen || selectedTicket ? null : errorNote}
 
       <section className="grid gap-5 xl:grid-cols-[520px_minmax(0,1fr)]">
         <TicketListCard
@@ -861,12 +849,14 @@ export default function SupportTicketsPage() {
                   placeholder="Add extra details or follow-up screenshots."
                 />
                 <div className="space-y-2">
-                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-50">
+                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-50 has-[:disabled]:pointer-events-none has-[:disabled]:opacity-60">
                     <ImagePlus className="h-3.5 w-3.5" />
                     {uploadingReplyAttachment ? 'Uploading images...' : 'Attach screenshots'}
                     <input
                       type="file"
-                      accept="image/*"
+                      aria-describedby="reply-attachment-hint"
+                      disabled={uploadingReplyAttachment || replying}
+                      accept={SUPPORT_ATTACHMENT_TYPES.join(',')}
                       multiple
                       className="hidden"
                       onChange={(event) => {
@@ -875,6 +865,7 @@ export default function SupportTicketsPage() {
                       }}
                     />
                   </label>
+                  <p id="reply-attachment-hint" className="text-xs text-zinc-500">{SUPPORT_ATTACHMENT_HINT}</p>
                   <AttachmentPreview
                     attachments={replyAttachments}
                     onRemove={(fileId) =>
@@ -882,10 +873,11 @@ export default function SupportTicketsPage() {
                     }
                   />
                 </div>
+                {isCreateDrawerOpen ? null : errorNote}
                 <div className="flex justify-end">
                   <button
                     type="submit"
-                    disabled={replying || (!replyPlainText && replyAttachments.length === 0)}
+                    disabled={replying || uploadingReplyAttachment || (!replyPlainText && replyAttachments.length === 0)}
                     className="rounded-md bg-blue-500 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-60 hover:bg-blue-600"
                   >
                     {replying ? 'Sending...' : 'Send Reply'}
@@ -981,12 +973,14 @@ export default function SupportTicketsPage() {
               </div>
 
               <div className="space-y-2">
-                <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-50">
+                <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-50 has-[:disabled]:pointer-events-none has-[:disabled]:opacity-60">
                   <ImagePlus className="h-3.5 w-3.5" />
                   {uploadingCreateAttachment ? 'Uploading images...' : 'Attach screenshots'}
                   <input
                     type="file"
-                    accept="image/*"
+                    aria-describedby="create-attachment-hint"
+                    disabled={uploadingCreateAttachment || submitting}
+                    accept={SUPPORT_ATTACHMENT_TYPES.join(',')}
                     multiple
                     className="hidden"
                     onChange={(event) => {
@@ -995,6 +989,7 @@ export default function SupportTicketsPage() {
                     }}
                   />
                 </label>
+                <p id="create-attachment-hint" className="text-xs text-zinc-500">{SUPPORT_ATTACHMENT_HINT}</p>
                 <AttachmentPreview
                   attachments={createAttachments}
                   onRemove={(fileId) =>
@@ -1003,6 +998,7 @@ export default function SupportTicketsPage() {
                 />
               </div>
 
+              {errorNote}
               <button
                 type="submit"
                 disabled={submitting || uploadingCreateAttachment || !subject.trim() || !descriptionPlainText}
