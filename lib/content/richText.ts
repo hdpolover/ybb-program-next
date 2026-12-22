@@ -58,7 +58,21 @@ export function isRichTextHtml(value?: string | null): boolean {
 export function sanitizeRichTextHtml(value?: string | null): string {
   if (!value?.trim()) return '';
 
-  return sanitizeHtml(decodeHtmlEntities(value), {
+  return sanitizeAllowedHtml(decodeHtmlEntities(value));
+}
+
+/** Support ticket messages: line breaks of plain text become <br>, and entities stay encoded so
+ * text such as `&lt;name@example.com&gt;` is shown instead of being stripped as a tag. */
+export function sanitizeTicketMessageHtml(value?: string | null): string {
+  if (!value?.trim()) return '';
+
+  const html = /<\/?[a-z]/i.test(value) ? value : value.replace(/\r?\n/g, '<br />');
+  // The browser's editor wraps each new line in a <div>, which is not an allowed tag.
+  return sanitizeAllowedHtml(html.replace(/<(\/?)div\b[^>]*>/gi, '<$1p>'));
+}
+
+function sanitizeAllowedHtml(html: string): string {
+  return sanitizeHtml(html, {
     allowedTags: ALLOWED_TAGS,
     allowedAttributes: ALLOWED_ATTRIBUTES,
     allowedClasses: ALLOWED_CLASSES,

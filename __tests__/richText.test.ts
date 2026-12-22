@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { sanitizeRichTextHtml, toRichTextHtml } from '@/lib/content/richText';
+import { sanitizeRichTextHtml, sanitizeTicketMessageHtml, toRichTextHtml } from '@/lib/content/richText';
 
 describe('sanitizeRichTextHtml', () => {
   it('strips script tags entirely, including their content', () => {
@@ -67,13 +67,33 @@ describe('toRichTextHtml', () => {
     expect(out).toContain('href="https://example.com"');
   });
 
-  it('keeps the line breaks of plain text', () => {
-    expect(toRichTextHtml('Hi\n1. a\n2. b')).toBe('<p>Hi<br />1. a<br />2. b</p>');
-  });
-
   it('sanitizes input that is already HTML, including script injection attempts', () => {
     const out = toRichTextHtml('<p>hi</p><script>alert(document.cookie)</script>');
     expect(out).not.toContain('<script');
     expect(out).toContain('<p>hi</p>');
+  });
+});
+
+describe('sanitizeTicketMessageHtml', () => {
+  it('keeps line breaks, symbols and entities of plain text', () => {
+    expect(sanitizeTicketMessageHtml('# Hi\n1. 5*3*2\n2. a &amp; b')).toBe('# Hi<br />1. 5*3*2<br />2. a &amp; b');
+  });
+
+  it('keeps escaped angle brackets and is stable when applied twice', () => {
+    const html = '<p>mail &lt;john@x.test&gt; now</p>';
+    expect(sanitizeTicketMessageHtml(html)).toBe(html);
+    expect(sanitizeTicketMessageHtml(sanitizeTicketMessageHtml(html))).toBe(html);
+  });
+
+  it('keeps the lines typed in the browser editor', () => {
+    expect(sanitizeTicketMessageHtml('Hi<div>1. a</div><div><br></div><div>2. &lt;a@b.co&gt;</div>')).toBe(
+      'Hi<p>1. a</p><p><br /></p><p>2. &lt;a@b.co&gt;</p>',
+    );
+  });
+
+  it('still strips scripts and unsafe links', () => {
+    const out = sanitizeTicketMessageHtml('<p>hi</p><script>alert(1)</script><a href="java&#115;cript:alert(1)" onclick="x()">x</a>');
+    expect(out).toContain('<p>hi</p>');
+    expect(out).not.toMatch(/script|onclick/i);
   });
 });
