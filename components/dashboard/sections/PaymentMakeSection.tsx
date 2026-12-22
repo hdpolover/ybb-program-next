@@ -29,6 +29,7 @@ import {
 import { upsertCachedPaymentPreview } from "@/lib/dashboard/payments-cache";
 import { sanitizeRichTextHtml } from "@/lib/content/richText";
 import { getPaymentErrorMessage } from "@/lib/dashboard/paymentOutcome";
+import { PAYMENT_PROOF_TYPES, preparePaymentProofFile } from "@/lib/dashboard/paymentProofUpload";
 import EnglishTextInput from "@/components/ui/EnglishTextInput";
 import EnglishTextArea from "@/components/ui/EnglishTextArea";
 
@@ -507,10 +508,6 @@ export default function PaymentMakeSection({ paymentId, checkoutStep = false }: 
         throw new Error("Please select a manual payment method");
       }
 
-      if (paymentType === "manual" && !manualProofFile) {
-        throw new Error("Please upload payment proof before completing a manual payment");
-      }
-
       if (paymentType === "gateway" && !gatewayMethod) {
         throw new Error("Please select a gateway payment method");
       }
@@ -527,7 +524,7 @@ export default function PaymentMakeSection({ paymentId, checkoutStep = false }: 
         }
 
         const uploadForm = new FormData();
-        uploadForm.append("file", proofFile);
+        uploadForm.append("file", await preparePaymentProofFile(proofFile));
 
         const uploadResponse = await fetch("/api/portal/payments/proof", {
           method: "POST",
@@ -1216,6 +1213,7 @@ export default function PaymentMakeSection({ paymentId, checkoutStep = false }: 
                       <input
                         id="manual-payment-proof"
                         type="file"
+                        accept={PAYMENT_PROOF_TYPES.join(",")}
                         className="block w-full text-xs text-slate-600 file:mr-3 file:rounded-full file:border-0 file:bg-primary/10 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-primary hover:file:bg-primary/20"
                         onChange={(e) => setManualProofFile(e.target.files?.[0] ?? null)}
                       />

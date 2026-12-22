@@ -4,6 +4,14 @@ import { getServerApiBaseUrl } from '@/lib/server/apiBaseUrl';
 import { getCsrfGuardRejection } from '@/lib/server/bffSecurity';
 import { resolveBrandDomainFromRequest } from '@/lib/server/envContext';
 import { forwardedForHeader } from '@/lib/server/forwardedFor';
+import {
+  PAYMENT_PROOF_INCOMPLETE_MESSAGE,
+  PAYMENT_PROOF_MAX_BODY_BYTES,
+  PAYMENT_PROOF_MAX_FILE_BYTES,
+  PAYMENT_PROOF_TOO_LARGE_MESSAGE,
+  PAYMENT_PROOF_TYPE_MESSAGE,
+  PAYMENT_PROOF_TYPES,
+} from '@/lib/dashboard/paymentProofUpload';
 
 type MeResponse = {
   data?: {
@@ -24,25 +32,38 @@ export async function POST(request: Request) {
       return NextResponse.json({ statusCode: 401, message: 'Unauthorized', data: null }, { status: 401 });
     }
 
-    const formData = await request.formData();
+    // Next truncates bodies past proxyClientMaxBodySize, which makes formData()
+    // throw, so refuse an oversized upload from its header first.
+    if (Number(request.headers.get('content-length')) > PAYMENT_PROOF_MAX_BODY_BYTES) {
+      return NextResponse.json(
+        { statusCode: 413, message: PAYMENT_PROOF_TOO_LARGE_MESSAGE, data: null },
+        { status: 413 },
+      );
+    }
+
+    const formData = await request.formData().catch(() => null);
+    if (!formData) {
+      return NextResponse.json(
+        { statusCode: 400, message: PAYMENT_PROOF_INCOMPLETE_MESSAGE, data: null },
+        { status: 400 },
+      );
+    }
     const file = formData.get('file');
     if (!(file instanceof File)) {
       return NextResponse.json({ statusCode: 400, message: 'No file provided', data: null }, { status: 400 });
     }
 
-    const allowedMime = new Set(['image/jpeg', 'image/png', 'image/webp', 'application/pdf']);
-    if (!allowedMime.has(file.type)) {
+    if (!PAYMENT_PROOF_TYPES.includes(file.type)) {
       return NextResponse.json(
-        { statusCode: 400, message: 'Only JPG, PNG, WEBP, or PDF files are allowed', data: null },
+        { statusCode: 400, message: PAYMENT_PROOF_TYPE_MESSAGE, data: null },
         { status: 400 },
       );
     }
 
-    const maxSizeInBytes = 8 * 1024 * 1024;
-    if (file.size > maxSizeInBytes) {
+    if (file.size > PAYMENT_PROOF_MAX_FILE_BYTES) {
       return NextResponse.json(
-        { statusCode: 400, message: 'File size must be 8MB or less', data: null },
-        { status: 400 },
+        { statusCode: 413, message: PAYMENT_PROOF_TOO_LARGE_MESSAGE, data: null },
+        { status: 413 },
       );
     }
 
