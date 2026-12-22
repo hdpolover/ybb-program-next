@@ -11,7 +11,7 @@ import { useDashboardData } from '@/components/dashboard/DashboardDataContext';
 import { readActiveProgramId, resolveActiveProgramId } from '@/lib/dashboard/activeProgram';
 import EnglishTextInput from '@/components/ui/EnglishTextInput';
 import { useHydrated } from '@/hooks/useHydrated';
-import { sanitizeRichTextHtml } from '@/lib/content/richText';
+import { sanitizeRichTextHtml, toRichTextHtml } from '@/lib/content/richText';
 import {
   SUPPORT_ATTACHMENT_COUNT_MESSAGE,
   SUPPORT_ATTACHMENT_HINT,
@@ -828,7 +828,7 @@ export default function SupportTicketsPage() {
                         </div>
                         <div
                           className="prose prose-sm max-w-none text-zinc-700"
-                          dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(message.message) }}
+                          dangerouslySetInnerHTML={{ __html: toRichTextHtml(message.message) }}
                         />
                         {attachmentsForDisplay.length > 0 ? (
                           <CompactAttachmentGrid attachments={attachmentsForDisplay} />

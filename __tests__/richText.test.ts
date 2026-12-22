@@ -67,6 +67,10 @@ describe('toRichTextHtml', () => {
     expect(out).toContain('href="https://example.com"');
   });
 
+  it('keeps the line breaks of plain text', () => {
+    expect(toRichTextHtml('Hi\n1. a\n2. b')).toBe('<p>Hi<br />1. a<br />2. b</p>');
+  });
+
   it('sanitizes input that is already HTML, including script injection attempts', () => {
     const out = toRichTextHtml('<p>hi</p><script>alert(document.cookie)</script>');
     expect(out).not.toContain('<script');
