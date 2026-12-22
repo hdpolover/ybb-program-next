@@ -33,9 +33,10 @@ export const PAYMENT_PROOF_INCOMPLETE_MESSAGE =
  * stays sharp. Throws with a participant-facing message.
  */
 export async function preparePaymentProofFile(file: File): Promise<File> {
+  // Some Android pickers report no type, or this generic one, for ordinary files.
+  if (file.type === 'application/octet-stream') file = new File([file], file.name);
   const tooLarge = file.size > PAYMENT_PROOF_MAX_FILE_BYTES;
 
-  // Some Android pickers report no MIME type, even for an ordinary PDF.
   if (file.type === PDF || (!file.type && /\.pdf$/i.test(file.name))) {
     if (tooLarge) throw new Error(PAYMENT_PROOF_TOO_LARGE_MESSAGE);
     return file.type ? file : new File([file], file.name, { type: PDF });

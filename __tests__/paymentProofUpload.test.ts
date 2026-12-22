@@ -47,7 +47,10 @@ describe('preparePaymentProofFile', () => {
   });
 
   it('labels a PDF with no MIME type, and refuses oversized PDFs and other types', async () => {
-    expect((await preparePaymentProofFile(makeFile('a.PDF', ''))).type).toBe('application/pdf');
+    for (const type of ['', 'application/octet-stream']) {
+      expect((await preparePaymentProofFile(makeFile('a.PDF', type))).type).toBe('application/pdf');
+    }
+    expect(await preparePaymentProofFile(makeFile('a.jpg', 'application/octet-stream'))).toBe(compressed);
     await expect(preparePaymentProofFile(makeFile('a.pdf', 'application/pdf', OVER))).rejects.toThrow(
       PAYMENT_PROOF_TOO_LARGE_MESSAGE,
     );
