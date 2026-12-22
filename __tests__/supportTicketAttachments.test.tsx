@@ -33,6 +33,8 @@ it('shows a failed attachment inside the create drawer and keeps the ones that w
     },
   });
 
+  // A second pick mid-upload would re-enable Submit before the first finished.
+  expect((drawer.querySelector('input[type="file"]') as HTMLInputElement).disabled).toBe(true);
   const alert = await screen.findByRole('alert');
   expect(drawer.contains(alert)).toBe(true);
   expect(alert.textContent).toMatch(/"notes\.txt" was not attached\. Only images can be attached/);

@@ -81,6 +81,13 @@ export async function POST(request: Request) {
       },
       cache: 'no-store',
     });
+    // An API outage must not read as a 401, which tells the participant to log in again.
+    if (!meRes.ok && meRes.status !== 401) {
+      return NextResponse.json(
+        { statusCode: 502, message: SUPPORT_ATTACHMENT_FAILED_MESSAGE, data: null },
+        { status: 502 },
+      );
+    }
     const meJson = (await meRes.json().catch(() => null)) as MeResponse | null;
     const meData = meJson?.data;
     const userId = meData?.userId;

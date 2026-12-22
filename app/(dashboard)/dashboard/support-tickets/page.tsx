@@ -702,7 +702,7 @@ export default function SupportTicketsPage() {
         </button>
       </section>
 
-      {isCreateDrawerOpen ? null : errorNote}
+      {isCreateDrawerOpen || selectedTicket ? null : errorNote}
 
       <section className="grid gap-5 xl:grid-cols-[520px_minmax(0,1fr)]">
         <TicketListCard
@@ -849,12 +849,13 @@ export default function SupportTicketsPage() {
                   placeholder="Add extra details or follow-up screenshots."
                 />
                 <div className="space-y-2">
-                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-50">
+                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-50 has-[:disabled]:pointer-events-none has-[:disabled]:opacity-60">
                     <ImagePlus className="h-3.5 w-3.5" />
                     {uploadingReplyAttachment ? 'Uploading images...' : 'Attach screenshots'}
                     <input
                       type="file"
                       aria-describedby="reply-attachment-hint"
+                      disabled={uploadingReplyAttachment || replying}
                       accept={SUPPORT_ATTACHMENT_TYPES.join(',')}
                       multiple
                       className="hidden"
@@ -972,12 +973,13 @@ export default function SupportTicketsPage() {
               </div>
 
               <div className="space-y-2">
-                <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-50">
+                <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-50 has-[:disabled]:pointer-events-none has-[:disabled]:opacity-60">
                   <ImagePlus className="h-3.5 w-3.5" />
                   {uploadingCreateAttachment ? 'Uploading images...' : 'Attach screenshots'}
                   <input
                     type="file"
                     aria-describedby="create-attachment-hint"
+                    disabled={uploadingCreateAttachment || submitting}
                     accept={SUPPORT_ATTACHMENT_TYPES.join(',')}
                     multiple
                     className="hidden"

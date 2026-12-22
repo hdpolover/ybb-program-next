@@ -51,6 +51,8 @@ describe('support attachment BFF route', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('fetch failed')));
     expect((await post(form('image/jpeg'))).body.message).toBe(SUPPORT_ATTACHMENT_FAILED_MESSAGE);
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({}, { status: 503 })));
+    expect((await post(form('image/jpeg'))).status).toBe(502);
   });
 
   it('accepts and forwards a 9 MB image', async () => {
