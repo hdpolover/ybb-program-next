@@ -4,6 +4,15 @@ import { getServerApiBaseUrl } from '@/lib/server/apiBaseUrl';
 import { getCsrfGuardRejection } from '@/lib/server/bffSecurity';
 import { resolveBrandDomainFromRequest } from '@/lib/server/envContext';
 import { forwardedForHeader } from '@/lib/server/forwardedFor';
+import {
+  SUPPORT_ATTACHMENT_CONNECTION_MESSAGE,
+  SUPPORT_ATTACHMENT_FAILED_MESSAGE,
+  SUPPORT_ATTACHMENT_MAX_BODY_BYTES,
+  SUPPORT_ATTACHMENT_MAX_FILE_BYTES,
+  SUPPORT_ATTACHMENT_TOO_LARGE_MESSAGE,
+  SUPPORT_ATTACHMENT_TYPE_MESSAGE,
+  SUPPORT_ATTACHMENT_TYPES,
+} from '@/lib/dashboard/supportAttachmentUpload';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,24 +35,38 @@ export async function POST(request: Request) {
       return NextResponse.json({ statusCode: 401, message: 'Unauthorized', data: null }, { status: 401 });
     }
 
-    const formData = await request.formData();
+    // Next truncates bodies past proxyClientMaxBodySize, which makes formData()
+    // throw, so refuse an oversized upload from its header first.
+    if (Number(request.headers.get('content-length')) > SUPPORT_ATTACHMENT_MAX_BODY_BYTES) {
+      return NextResponse.json(
+        { statusCode: 413, message: SUPPORT_ATTACHMENT_TOO_LARGE_MESSAGE, data: null },
+        { status: 413 },
+      );
+    }
+
+    const formData = await request.formData().catch(() => null);
+    if (!formData) {
+      return NextResponse.json(
+        { statusCode: 400, message: SUPPORT_ATTACHMENT_CONNECTION_MESSAGE, data: null },
+        { status: 400 },
+      );
+    }
     const file = formData.get('file');
     if (!(file instanceof File)) {
       return NextResponse.json({ statusCode: 400, message: 'No file provided', data: null }, { status: 400 });
     }
 
-    if (!file.type.startsWith('image/')) {
+    if (!SUPPORT_ATTACHMENT_TYPES.includes(file.type)) {
       return NextResponse.json(
-        { statusCode: 400, message: 'Only image attachments are allowed', data: null },
+        { statusCode: 400, message: SUPPORT_ATTACHMENT_TYPE_MESSAGE, data: null },
         { status: 400 },
       );
     }
 
-    const maxSizeInBytes = 5 * 1024 * 1024;
-    if (file.size > maxSizeInBytes) {
+    if (file.size > SUPPORT_ATTACHMENT_MAX_FILE_BYTES) {
       return NextResponse.json(
-        { statusCode: 400, message: 'Image size must be 5MB or less', data: null },
-        { status: 400 },
+        { statusCode: 413, message: SUPPORT_ATTACHMENT_TOO_LARGE_MESSAGE, data: null },
+        { status: 413 },
       );
     }
 
@@ -104,7 +127,7 @@ export async function POST(request: Request) {
 
     if (!uploadRes.ok) {
       return NextResponse.json(
-        { statusCode: uploadRes.status, message: uploadJson?.message ?? 'Upload failed', data: null },
+        { statusCode: uploadRes.status, message: uploadJson?.message ?? SUPPORT_ATTACHMENT_FAILED_MESSAGE, data: null },
         { status: uploadRes.status },
       );
     }
@@ -117,7 +140,7 @@ export async function POST(request: Request) {
 
     if (!fileId || !fileUrl) {
       return NextResponse.json(
-        { statusCode: 500, message: 'Storage response is missing file metadata', data: null },
+        { statusCode: 500, message: SUPPORT_ATTACHMENT_FAILED_MESSAGE, data: null },
         { status: 500 },
       );
     }
@@ -134,8 +157,9 @@ export async function POST(request: Request) {
       },
     });
   } catch (error) {
+    console.error('Support attachment upload failed:', error);
     return NextResponse.json(
-      { statusCode: 500, message: error instanceof Error ? error.message : 'Internal Server Error', data: null },
+      { statusCode: 500, message: SUPPORT_ATTACHMENT_FAILED_MESSAGE, data: null },
       { status: 500 },
     );
   }
