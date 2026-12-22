@@ -21,6 +21,8 @@ export const PAYMENT_PROOF_MAX_FILE_BYTES = MAX_UPLOAD_BYTES;
  */
 export const PAYMENT_PROOF_MAX_BODY_BYTES = PAYMENT_PROOF_MAX_FILE_BYTES + 64 * 1024;
 
+export const PAYMENT_PROOF_HINT =
+  'JPG, PNG, WEBP, or PDF, up to 10 MB. Larger photos are made smaller automatically.';
 export const PAYMENT_PROOF_TYPE_MESSAGE = 'Only JPG, PNG, WEBP, or PDF files are allowed';
 export const PAYMENT_PROOF_TOO_LARGE_MESSAGE =
   'This file is larger than 10 MB, the upload limit. Please upload a smaller file or a screenshot of the receipt.';

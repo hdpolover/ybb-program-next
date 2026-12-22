@@ -13,6 +13,9 @@ import EnglishTextInput from '@/components/ui/EnglishTextInput';
 import { useHydrated } from '@/hooks/useHydrated';
 import { sanitizeRichTextHtml } from '@/lib/content/richText';
 import {
+  SUPPORT_ATTACHMENT_COUNT_MESSAGE,
+  SUPPORT_ATTACHMENT_HINT,
+  SUPPORT_ATTACHMENT_MAX_COUNT,
   SUPPORT_ATTACHMENT_TYPES,
   uploadSupportAttachments,
   type SupportTicketAttachment,
@@ -563,9 +566,11 @@ export default function SupportTicketsPage() {
     if (target === 'create') setUploadingCreateAttachment(true);
     if (target === 'reply') setUploadingReplyAttachment(true);
     setError(null);
-    const { uploaded, errors } = await uploadSupportAttachments(fileArray);
+    const room = SUPPORT_ATTACHMENT_MAX_COUNT - (target === 'create' ? createAttachments : replyAttachments).length;
+    const { uploaded, errors } = await uploadSupportAttachments(fileArray.slice(0, room));
+    if (fileArray.length > room) errors.push(SUPPORT_ATTACHMENT_COUNT_MESSAGE);
     const setAttachments = target === 'create' ? setCreateAttachments : setReplyAttachments;
-    setAttachments((prev) => [...prev, ...uploaded].slice(0, 6));
+    setAttachments((prev) => [...prev, ...uploaded].slice(0, SUPPORT_ATTACHMENT_MAX_COUNT));
     if (errors.length > 0) setError(errors.join('\n'));
     if (target === 'create') setUploadingCreateAttachment(false);
     if (target === 'reply') setUploadingReplyAttachment(false);
@@ -849,6 +854,7 @@ export default function SupportTicketsPage() {
                     {uploadingReplyAttachment ? 'Uploading images...' : 'Attach screenshots'}
                     <input
                       type="file"
+                      aria-describedby="reply-attachment-hint"
                       accept={SUPPORT_ATTACHMENT_TYPES.join(',')}
                       multiple
                       className="hidden"
@@ -858,6 +864,7 @@ export default function SupportTicketsPage() {
                       }}
                     />
                   </label>
+                  <p id="reply-attachment-hint" className="text-xs text-zinc-500">{SUPPORT_ATTACHMENT_HINT}</p>
                   <AttachmentPreview
                     attachments={replyAttachments}
                     onRemove={(fileId) =>
@@ -970,6 +977,7 @@ export default function SupportTicketsPage() {
                   {uploadingCreateAttachment ? 'Uploading images...' : 'Attach screenshots'}
                   <input
                     type="file"
+                    aria-describedby="create-attachment-hint"
                     accept={SUPPORT_ATTACHMENT_TYPES.join(',')}
                     multiple
                     className="hidden"
@@ -979,6 +987,7 @@ export default function SupportTicketsPage() {
                     }}
                   />
                 </label>
+                <p id="create-attachment-hint" className="text-xs text-zinc-500">{SUPPORT_ATTACHMENT_HINT}</p>
                 <AttachmentPreview
                   attachments={createAttachments}
                   onRemove={(fileId) =>

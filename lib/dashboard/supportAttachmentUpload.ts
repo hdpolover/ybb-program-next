@@ -27,6 +27,10 @@ export const SUPPORT_ATTACHMENT_MAX_FILE_BYTES = MAX_UPLOAD_BYTES;
  */
 export const SUPPORT_ATTACHMENT_MAX_BODY_BYTES = SUPPORT_ATTACHMENT_MAX_FILE_BYTES + 64 * 1024;
 
+export const SUPPORT_ATTACHMENT_MAX_COUNT = 6;
+
+export const SUPPORT_ATTACHMENT_HINT = `JPG, PNG, WEBP, or GIF. Up to ${SUPPORT_ATTACHMENT_MAX_COUNT} images, 10 MB each. Larger photos are made smaller automatically.`;
+export const SUPPORT_ATTACHMENT_COUNT_MESSAGE = `You can attach up to ${SUPPORT_ATTACHMENT_MAX_COUNT} images, so the extra ones were not added.`;
 export const SUPPORT_ATTACHMENT_TYPE_MESSAGE =
   'Only images can be attached (JPG, PNG, WEBP, or GIF). For other files, please attach a screenshot instead.';
 export const SUPPORT_ATTACHMENT_TOO_LARGE_MESSAGE =

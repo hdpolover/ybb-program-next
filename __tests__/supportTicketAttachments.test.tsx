@@ -28,7 +28,7 @@ it('shows a failed attachment inside the create drawer and keeps the ones that w
     target: {
       files: [
         new File(['x'], 'notes.txt', { type: 'text/plain' }),
-        new File(['x'], 'ok.png', { type: 'image/png' }),
+        ...Array.from({ length: 6 }, () => new File(['x'], 'ok.png', { type: 'image/png' })),
       ],
     },
   });
@@ -36,5 +36,7 @@ it('shows a failed attachment inside the create drawer and keeps the ones that w
   const alert = await screen.findByRole('alert');
   expect(drawer.contains(alert)).toBe(true);
   expect(alert.textContent).toMatch(/"notes\.txt" was not attached\. Only images can be attached/);
+  expect(alert.textContent).toMatch(/up to 6 images, so the extra ones were not added/);
+  expect(drawer.textContent).toMatch(/Up to 6 images, 10 MB each/);
   await waitFor(() => expect(drawer.textContent).toContain('ok.png'));
 });
