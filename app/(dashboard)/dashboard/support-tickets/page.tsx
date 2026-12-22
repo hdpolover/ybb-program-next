@@ -11,7 +11,7 @@ import { useDashboardData } from '@/components/dashboard/DashboardDataContext';
 import { readActiveProgramId, resolveActiveProgramId } from '@/lib/dashboard/activeProgram';
 import EnglishTextInput from '@/components/ui/EnglishTextInput';
 import { useHydrated } from '@/hooks/useHydrated';
-import { sanitizeRichTextHtml } from '@/lib/content/richText';
+import { sanitizeTicketMessageHtml } from '@/lib/content/richText';
 import {
   SUPPORT_ATTACHMENT_COUNT_MESSAGE,
   SUPPORT_ATTACHMENT_HINT,
@@ -115,7 +115,7 @@ function buildTicketDescription(
   description: string,
   attachments: SupportTicketAttachment[],
 ): string {
-  const sanitizedDescription = sanitizeRichTextHtml(description);
+  const sanitizedDescription = sanitizeTicketMessageHtml(description);
   if (attachments.length === 0) return sanitizedDescription;
 
   const attachmentList = attachments
@@ -595,7 +595,7 @@ export default function SupportTicketsPage() {
           category: category.trim(),
           subCategory: subCategory || undefined,
           subject: subject.trim(),
-          description: sanitizeRichTextHtml(description),
+          description: sanitizeTicketMessageHtml(description),
           attachments: createAttachments,
         }),
       });
@@ -649,7 +649,7 @@ export default function SupportTicketsPage() {
       const res = await fetch(`/api/support/tickets/${selectedId}/messages`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: sanitizeRichTextHtml(replyMessage), attachments: replyAttachments }),
+        body: JSON.stringify({ message: sanitizeTicketMessageHtml(replyMessage), attachments: replyAttachments }),
       });
       const json = (await res.json().catch(() => null)) as { message?: string } | null;
       if (!res.ok) {
@@ -828,7 +828,7 @@ export default function SupportTicketsPage() {
                         </div>
                         <div
                           className="prose prose-sm max-w-none text-zinc-700"
-                          dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(message.message) }}
+                          dangerouslySetInnerHTML={{ __html: sanitizeTicketMessageHtml(message.message) }}
                         />
                         {attachmentsForDisplay.length > 0 ? (
                           <CompactAttachmentGrid attachments={attachmentsForDisplay} />
