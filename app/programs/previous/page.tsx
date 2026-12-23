@@ -4,6 +4,7 @@ import { headers } from 'next/headers';
 import HeroSection from '@/components/ui/HeroSection';
 import SectionHeader from '@/components/ui/SectionHeader';
 import { getPreviousProgramsArchive } from '@/lib/api/programs';
+import { richTextToPlainText } from '@/lib/content/richText';
 
 function getDisplayYear(startDate: string, endDate: string): string {
   const raw = startDate || endDate;
@@ -59,11 +60,10 @@ export default async function PreviousProgramsPage() {
           ) : (
             <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
               {programs.map((program) => {
-                const imageSrc =
-                  program.thumbnailUrl || program.bannerUrl || '/img/programsbackground.png';
+                const poster = program.thumbnailUrl || program.bannerUrl;
                 const description =
-                  program.shortDescription?.trim() ||
-                  program.description?.trim() ||
+                  richTextToPlainText(program.shortDescription) ||
+                  richTextToPlainText(program.description) ||
                   'Details for this archived program are available on the program page.';
 
                 return (
@@ -72,13 +72,13 @@ export default async function PreviousProgramsPage() {
                     href={`/programs/${program.slug}`}
                     className="group flex h-full flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-gray-200 transition hover:shadow-md"
                   >
-                    <div className="relative aspect-[16/9] overflow-hidden">
+                    <div className="relative aspect-square overflow-hidden bg-slate-100">
                       <Image
-                        src={imageSrc}
+                        src={poster || '/img/programsbackground.png'}
                         alt={program.name}
                         fill
                         sizes="(min-width:1280px) 33vw, (min-width:768px) 50vw, 100vw"
-                        className="object-cover transition group-hover:scale-105"
+                        className={`${poster ? 'object-contain' : 'object-cover'} transition group-hover:scale-105`}
                       />
                       <div className="absolute left-3 top-3 inline-flex items-center rounded-full border border-primary/30 bg-white/95 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-primary">
                         Program Archive

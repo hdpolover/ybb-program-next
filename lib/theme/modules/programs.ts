@@ -64,13 +64,15 @@ export const programsTheme = {
     yearBadge:
       'absolute left-3 top-3 inline-flex items-center rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-primary',
     subtitle: '-mt-6 mb-8 text-center text-sm text-primary sm:text-base',
-    stageWrapper: 'relative mt-10 flex h-[480px] items-center justify-center',
+    stageWrapper: 'relative mt-10 flex h-[620px] items-center justify-center',
     chevronIcon: 'h-5 w-5',
     carouselInner: 'relative mx-auto flex h-full w-full max-w-5xl items-center justify-center',
     slideBase: 'absolute transition-all duration-500 ease-in-out',
     card: 'w-[340px] overflow-hidden rounded-3xl bg-white shadow-[0_18px_60px_rgba(15,23,42,0.18)] ring-1 ring-slate-200/80 sm:w-[360px]',
-    cardImageWrapper: 'relative h-[220px] w-full',
-    cardImage: 'object-cover',
+    // Editions are uploaded as square posters with text to the edges: never crop them.
+    cardImageWrapper: 'relative aspect-square w-full bg-slate-100',
+    cardPoster: 'object-contain',
+    cardFallbackImage: 'object-cover',
     cardBody: 'p-6',
     cardTitle: 'text-base font-semibold text-slate-900 sm:text-lg',
     cardDate: 'mt-1 text-sm text-slate-600',

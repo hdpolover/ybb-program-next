@@ -65,21 +65,11 @@ export type ProgramListItem = {
   updatedAt: string;
 };
 
-type ProgramListResponse = {
-  data: ProgramListItem[];
-  total: number;
-  page: number;
-  limit: number;
-  totalPages: number;
-};
-
 export async function getPreviousProgramsArchive(host: string): Promise<ProgramListItem[]> {
   const brandUrl = resolveBrand(host);
-  const response = await apiGetWithEnvelope<ProgramListResponse>('/v1/programs', {
+  const programs = await apiGetWithEnvelope<ProgramListItem[]>('/v1/programs', {
     query: {
       url: brandUrl,
-      status: 'completed',
-      isPublished: true,
       limit: 100,
       page: 1,
     },
@@ -88,7 +78,11 @@ export async function getPreviousProgramsArchive(host: string): Promise<ProgramL
     },
   });
 
-  return response.data;
+  // The endpoint has no status filter; same rule as the landing API's previous_programs section.
+  const now = Date.now();
+  return programs
+    .filter(p => p.isPublished && (p.status === 'completed' || Date.parse(p.endDate) < now))
+    .sort((a, b) => Date.parse(b.startDate) - Date.parse(a.startDate));
 }
 
 export type ProgramDetail = {

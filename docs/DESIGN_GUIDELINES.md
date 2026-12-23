@@ -25,7 +25,7 @@ This document captures the UI patterns already established across the YBB web ap
 ### Clickable cards
 - Wrap the card in `<Link>` when the whole card opens a destination.
 - Use `rounded-2xl` or `rounded-3xl`, white background, subtle border/ring, and `hover:shadow-md` or the equivalent established shadow step.
-- Media areas should use fixed aspect ratios and `object-cover`.
+- Media areas should use fixed aspect ratios and `object-cover`. Exception: previous-program posters use a square area and `object-contain`, because they carry text to the edges.
 
 ### Static cards
 - Do not add hover motion to informational cards that are not clickable.
