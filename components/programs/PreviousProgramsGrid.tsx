@@ -46,7 +46,11 @@ export default function ProgramCarousel({ previous }: PreviousProgramsGridProps)
           alt={program.name || 'Previous program'}
           fill
           sizes="(min-width:1024px) 360px, (min-width:640px) 60vw, 100vw"
-          className={componentsTheme.programsPrevious.cardImage}
+          className={
+            program.thumbnail
+              ? componentsTheme.programsPrevious.cardPoster
+              : componentsTheme.programsPrevious.cardFallbackImage
+          }
         />
       </div>
 
