@@ -505,6 +505,8 @@ export default function PaymentDetailSection({ paymentId }: PaymentDetailSection
   useEffect(() => {
     const status = invoice?.status ?? paymentPreview?.status ?? 'unpaid';
     if (status !== 'paid' || !invoice?.id) return;
+    // A registration fee approved as ambassador is settled at 0: no money, so no conversion.
+    if (!invoice.amount) return;
 
     const key = `fb_purchase_${invoice.id}`;
     try {
